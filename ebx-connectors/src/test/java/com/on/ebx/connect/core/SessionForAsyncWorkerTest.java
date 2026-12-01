@@ -5,7 +5,7 @@ package com.on.ebx.connect.core;
  * session or a null repository is returned as-is, never NPEs. The actual minting path
  * ({@code com.onwbp.adaptation.SessionImpl.createSession}) needs a real EBX {@code Session}/
  * {@code Repository}/{@code UserReference}, none of which this offline test suite constructs
- * elsewhere (see docs/REFERENCE.md - this route is explicitly "not verified live"); this test covers
+ * elsewhere; this test covers
  * only what is safely exercisable without an EBX repository.
  */
 public final class SessionForAsyncWorkerTest
@@ -13,7 +13,7 @@ public final class SessionForAsyncWorkerTest
 	public static void main(final String[] args) throws Exception
 	{
 		check(ConnectorService.sessionForAsyncWorker(null, null) == null, "a null caller session returns null, never NPEs");
-		System.out.println("PASS: sessionForAsyncWorker's null guards (live minting path not verified - see docs/REFERENCE.md)");
+		System.out.println("PASS: sessionForAsyncWorker's null guards");
 	}
 
 	private static void check(final boolean pCondition, final String pMessage)

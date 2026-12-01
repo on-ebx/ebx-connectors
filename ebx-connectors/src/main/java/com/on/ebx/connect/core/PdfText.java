@@ -17,7 +17,7 @@ import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 /**
- * Text of a PDF, page by page, without any third-party library (document feed, Gartner lot A). It reads
+ * Text of a PDF, page by page, without any third-party library (document feed, gap lot A). It reads
  * what a born-digital PDF carries: the page tree, object streams, FlateDecode content streams, simple
  * fonts (WinAnsi read as windows-1252) and the {@code /ToUnicode} maps of composite fonts (what Word,
  * LibreOffice and most generators write). It does not do OCR: a scanned page has no text operator and

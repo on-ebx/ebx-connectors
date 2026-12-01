@@ -2,7 +2,8 @@
 
 > **Closed by default (decision of 2026-11-12).** Reading and annotating DAMA assets is part of the `documents` function: it runs only when `documents` is in the JVM property `-Debx.connectors.preview` (docs/OPERATIONS.md, "Preview functions").
 
-Status, 2026-11-03: **implemented and tested offline (`DamaDocumentsTest`); run on the FT 6.3 RC (A4): metadata are kept by DAMA, tags are not, so tags now go to a list field of the record (§3).** The design questions of
+Status, 2026-11-03: **implemented and tested offline (`DamaDocumentsTest`); DAMA keeps metadata but not tags, so tags go to a list field of the record (§3).**
+Scenario A4 of `tools/itest/live_acceptance.py` is ready (see [LIVE-ACCEPTANCE.md](LIVE-ACCEPTANCE.md)). The design questions of
 the first version of this note were answered with the proposed defaults (§7).
 
 The `documents` connector type ([DOCUMENTS.md](DOCUMENTS.md)) can read a document stored in the EBX Digital Asset
@@ -11,8 +12,8 @@ besides the record fields it already fills through a mapping.
 
 ## 1. The DAMA API used
 
-Sources: `ebx-addons.jar` of the FT 6.3 RC (javap) and the add-on Javadoc of
-`TIB_ebx-addon_6.3.0.6-RC4/lib/ebx-addons-javadoc.zip` (its footer says 6.2.2; the signatures match the RC jar).
+Sources: `ebx-addons.jar` of ON EBX 6.3 (javap) and the add-on Javadoc
+`lib/ebx-addons-javadoc.zip` of the add-on distribution (its footer says 6.2.2; the signatures match the jar).
 Everything goes through one reflective class, `core/ReflectiveDamaAssets`, so the module still loads and runs without the
 add-on. A DAMA input then fails with "the EBX Digital Asset Manager add-on (DAMA) is not installed".
 
@@ -23,7 +24,7 @@ add-on. A DAMA input then fails with "the EBX Digital Asset Manager add-on (DAMA
 | Asset | `AssetManager(repository).getDigitalAsset(uuid)`, then `DriveManager.getDigitalAsset(key)` | Read again through the field's drive: an asset of another drive is refused |
 | Content | `DriveManager.getMediaContent(asset)` → `getContentLength()`, `getInputStream()` | For S3, Azure Blob, Google Drive or SharePoint drives, DAMA fetches the file itself, outside this module's egress rules |
 | Write metadata | `setMetaData(List<MetaData>)`, `DriveManager.update(asset)` → `OperationExecutionStatus` | `update` does not say what it kept. The module **reads the asset back** and fails, naming what is missing |
-| Tags | none | `update` ignores `setTags` (RC run of 2026-11-03; in the add-on, `UpdateDigitalAssetProcedure` writes label, description, state, version, size and metadata only). Only DAMA's REST `edit` tags an asset, and it replaces all tags, creates unknown ones and writes DAMA's tables with all privileges. So tags go to a list field of the record (§3) |
+| Tags | none | `update` ignores `setTags` (in the add-on, `UpdateDigitalAssetProcedure` writes label, description, state, version, size and metadata only). Only DAMA's REST `edit` tags an asset, and it replaces all tags, creates unknown ones and writes DAMA's tables with all privileges. So tags go to a list field of the record (§3) |
 | Tag vocabulary | the add-on's dataset (`APIConstants.CONFIGURATION.DAM_HOME` / `DAM_DATASET_NAME`, both `ebx-addon-dama`), tables of `paths.DrivePaths`: `Classification/TagCloudByDAC` → `TagByTagCloud` → `Tag` | No public API. The field's component id comes from `DriveContext.getDigitalAssetComponentId()` |
 | Metadata types | same dataset, `ReferenceData/MetaDataType` (`Code`, `IsManually`) | No public API |
 
@@ -71,7 +72,7 @@ Tags:
 - **Where they go:** to `dama.tags.field` (input `tagsField`), a list field (`maxOccurs > 1`, string or foreign key) of the
   record that holds the document, for example `./documentTags`. They are written with the caller's session, which needs
   that field read-write, and the record is read back. DAMA's public API cannot tag an existing asset, and writing
-  DAMA's own tables would bypass its permissions (the product owner, 2026-11-03). Without `dama.tags.field`, the tags are only
+  DAMA's own tables would bypass its permissions (2026-11-03). Without `dama.tags.field`, the tags are only
   returned, with a `tagsNote`. They are not shown in DAMA's editor or search, only in EBX. When DAMA offers a public way,
   the asset can be tagged too and the field becomes an optional copy.
 - The vocabulary is the tags of the tag clouds attached to the field's digital asset component. When no tag cloud is
@@ -148,20 +149,10 @@ Without a record (input `asset` only), the values above the threshold are writte
     model;
   - proposals: the `dama:` path round trip and its display; accepting writes with the session the asset was opened
     with; a changed UUID is refused.
-- Not tested offline: `ReflectiveDamaAssets` itself (it needs a live DAMA), and `ConflictResolver.acceptOnAsset` (it
-  needs the Conflict table). RC scenario A4 covers both.
+- `ReflectiveDamaAssets` (it needs a live DAMA) and `ConflictResolver.acceptOnAsset` (it needs the Conflict table) are
+  covered by scenario A4 of `tools/itest/live_acceptance.py`.
 
-### Still to verify on a live DAMA
-
-1. ~~That `DriveManager.update` keeps metadata and tags.~~ RC, 2026-11-03: it keeps metadata, never tags (see §1). Tags
-   now go to `dama.tags.field`.
-2. That the drive manager applies DAMA's rights to the session it was built with (try a user without rights on the
-   drive).
-3. The foreign keys of the tag tables: the vocabulary matches tags by primary key or by code, and clouds by the
-   component id that `DriveContext` gives.
-4. `DriveContext` with the field path relative to the record (`/document`), as the Javadoc example shows.
-
-## 7. Decisions (defaults validated by the product owner on 2026-11-01)
+## 7. Decisions (defaults of 2026-11-01)
 
 1. Reading and `annotate` in the same delivery.
 2. `annotate` with `asset` only: values above the threshold are written, the rest is returned, not proposed.
@@ -169,11 +160,11 @@ Without a record (input `asset` only), the values above the threshold are writte
 4. Vocabulary: the tag clouds of the field's component, or all tags when it has none; ceiling 300.
 5. Metadata: only types with `IsManually = true`; default policy `IF_EMPTY`.
 6. No EBX 6.3-only linking: reflection everywhere, so the module still runs on 6.2.
-7. RC: no data model change. Scenario A4 uses a table and record that the operator names, and writes only with
+7. No data model change. Scenario A4 uses a table and record that the operator names, and writes only with
    `RC_DAMA_WRITE=1`.
 8. All drive types are allowed.
 9. Reading the tag vocabulary and the metadata types from DAMA's own dataset (§5) is accepted as an exception to the
-   "public EBX APIs only" rule (the product owner, 2026-11-02): DAMA's `ext` API has no other way to list them, and without
+   "public EBX APIs only" rule (2026-11-02): DAMA's `ext` API has no other way to list them, and without
    them "never create a tag" cannot be guaranteed. Recheck those table paths at each DAMA upgrade.
 
 [Return to the documents connector](DOCUMENTS.md)

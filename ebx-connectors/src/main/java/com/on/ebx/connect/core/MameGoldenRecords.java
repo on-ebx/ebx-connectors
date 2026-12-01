@@ -137,7 +137,7 @@ final class MameGoldenRecords implements GoldenRecords
 	}
 
 	/**
-	 * Real-time mastering: the add-on's public API for one table ({@code OperationsFactory}, javap on the 6.3.0 RC
+	 * Real-time mastering: the add-on's public API for one table ({@code OperationsFactory} of
 	 * {@code ebx-addons.jar}). A table without a Match and Merge configuration ({@code NotFoundException}) or an add-on
 	 * without these methods ({@code LinkageError}) gives null.
 	 */
@@ -195,7 +195,7 @@ final class MameGoldenRecords implements GoldenRecords
 					@Override
 					public String status()
 					{
-						// never getDetail(): it throws once the process has ended (rc2..rc4)
+						// never getDetail(): it throws once the process has ended
 						final com.orchestranetworks.addon.mame.common.process.ProcessStatus status = process.getMatchingStatus();
 						return status == null ? "INITIALIZING" : status.name();
 					}

@@ -647,10 +647,9 @@ public final class ConnectorRepository implements TrustOracle
 	 * Volume lot 5, task 2: {@code FieldProvenance}'s primary key is now the natural key
 	 * (dataspace, dataset, tablePath, recordKey, fieldPath) - see {@code tools/build_xsd.py} and
 	 * docs/REFERENCE.md - so this is one {@code lookupAdaptationByPrimaryKey} instead of an XPath
-	 * {@code Request} scanning a table that used to grow to rows &times; changed fields (measured
-	 * 2026-09-23: two thirds of a landing load's per-row time). Built with
+	 * {@code Request} scanning a table that used to grow to rows &times; changed fields. Built with
 	 * {@code AdaptationTable.computePrimaryKey(Object[])}, never a hand-joined string (a raw value may
-	 * contain the primary-key separator; see CLAUDE.md's PrimaryKey note).
+	 * contain the primary-key separator).
 	 */
 	private static com.onwbp.adaptation.PrimaryKey fieldProvenanceKey(final AdaptationTable pTable, final String pDataspace,
 		final String pDataset, final String pTablePath, final String pRecordKey, final String pFieldPath)
@@ -749,7 +748,7 @@ public final class ConnectorRepository implements TrustOracle
 				{
 					pContext.setAllPrivileges(true);
 					final AdaptationTable provenance = dataset.getTable(ConnectorsPaths.FIELD_PROVENANCE);
-					// Gartner lot A: a repository installed before the source column keeps working without it
+					// Gap lot A: a repository installed before the source column keeps working without it
 					final boolean hasSource = provenance.getTableOccurrenceRootNode().getNode(ConnectorsPaths.FieldProvenance.SOURCE) != null;
 					for (final RecordChange entry : pEntries)
 					{

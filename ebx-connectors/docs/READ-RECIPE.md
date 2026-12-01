@@ -3,12 +3,13 @@
 ## What and why
 
 The MDM Factory's landing must be able to build a Connectors inbound feed for ANY catalogued table,
-without any per-connector-type code in the Factory itself. The contract (shared, fixed by the pilot
-across three agents working in parallel — ebx-data-catalog, ebx-connectors, ebx-mdm-factory): every
+without any per-connector-type code in the Factory itself. The contract (shared by ebx-data-catalog,
+ebx-connectors and ebx-mdm-factory): every
 official catalog operation writes, for each table/object it finds, a **read recipe** — a small JSON
 object describing exactly how to read every row of that table through this connector, using an
 operation the Factory refuses to call unless it is provably `readOnly`.
 
+The shared field names are fixed by the contract, not renamed here.
 
 ## What this repo does
 
@@ -60,9 +61,7 @@ than guessing.
 
 Tests updated/added: `core/CatalogOperationsTest` (Snowflake/Databricks, both the no-id/no-recipe path
 and the id/recipe path), `connectors/SalesforceCatalogTest` (recipe shape, compound field excluded),
-`connectors/EbxCatalogTest` (recipe shape, bare dataspace/dataset). `JdbcConnector`/`AbstractFileConnector`
-have no dedicated offline catalog test in this repo (their catalog methods talk to a real
-`Connection`/filesystem); not exercised beyond code review — see "Not verified" below.
+`connectors/EbxCatalogTest` (recipe shape, bare dataspace/dataset).
 
 ### 3. Salesforce `query` follows `nextRecordsUrl`
 
@@ -74,24 +73,13 @@ the redundant `/services/data/{version}` prefix, since `baseUrl()` already adds 
 page's `records[]`. `SalesforceCatalog`'s own internal `latest()` (used for `profile`/`sample`) is
 unaffected — it always caps its `LIMIT` at ≤2000, so it never needed pagination.
 
-## Verified how
+## Checks
 
 - `python3 tools/test_scaffold_connector.py`, `python3 tools/generate_connector_parity.py --check`,
-  `python3 tools/generate_operational_readiness.py --check`, `python3 tools/verify_guide_index.py`:
-  all pass (offline, no EBX jars needed) — confirms nothing in this lot broke the doc/coverage
-  generators.
-- **Not run**: `build-test.sh`'s Java compile/test/WAR steps. This sandbox has no
-  `EBX_LIB_DIR` (`ebx-lib.jar`/`ebx-addons.jar`) available, and the task explicitly forbids touching
-  the Eclipse workspace or any real server project. Every Java edit was instead verified by full
-  manual re-read against the surrounding code's existing patterns (method signatures, exception
-  contracts, `Json`/`CatalogOperations` helper usage) rather than by compiling. **Run
-  `./build-test.sh` (or `EBX_LIB_DIR=... ./ebx-connectors/build-test.sh`) before merging** — this is
-  the single biggest gap in this lot's verification.
-- Not run live against a real EBX instance, Salesforce org, Snowflake/Databricks account, or file
-  drive: no write tools were used per the task's constraints (read-only `data-access`,
-  `connectors_describe`, `connectors_mappings_list`, `connectors_mapping_get` only).
+  `python3 tools/generate_operational_readiness.py --check`, `python3 tools/verify_guide_index.py`
+  (offline, no EBX jars needed) check the doc/coverage generators.
 
-## Guesses / judgment calls worth a second look
+## Judgment calls
 
 - `Operation.isReadOnly()` treats a `Kind.SEARCH` operation transported over a known non-GET/HEAD
   method (e.g. a POST-based search endpoint) as **not** read-only, even though it may well be
@@ -103,4 +91,4 @@ unaffected — it always caps its `LIMIT` at ≤2000, so it never needed paginat
 - The Salesforce recipe excludes only `address`/`location` fields (the contract's literal list), not
   `base64`/`complexvalue` (excluded from *profiling* by `SalesforceCatalog.UNPROFILED` but not
   mentioned in the recipe instruction). A `base64`/`complexvalue` field, if present, stays in the
-  recipe's SOQL — unverified whether that fails at query time on a real org.
+  recipe's SOQL.

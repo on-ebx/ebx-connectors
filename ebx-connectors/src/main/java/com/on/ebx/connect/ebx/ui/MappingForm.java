@@ -153,8 +153,7 @@ public final class MappingForm extends UIForm
 	/**
 	 * Presets the connector of a new mapping created after "Create mapping" on a connector form: the
 	 * token is consumed once, ignored after 30 minutes, and never overrides a connector already chosen.
-	 * ebx_form_setValue takes a foreign key as {key, label}; EBX reloads the label itself (seen live
-	 * 2026-09-15, which also refreshes the operation list bound to ../connector). The connector page is
+	 * ebx_form_setValue takes a foreign key as {key, label}; EBX reloads the label itself (which also refreshes the operation list bound to ../connector). The connector page is
 	 * kept as a pending return state, so Close comes back to it (see {@link #closeToConnectorScript}).
 	 */
 	static String createPrefill(final String pPrefixedPath, final String pUserId)
@@ -170,7 +169,7 @@ public final class MappingForm extends UIForm
 	 * Same return for a user service's own Close button (a {@code newCloseButton()} given the id
 	 * {@code pButtonId}): when sessionStorage holds {id, url} under {@code pKey} (and the id matches
 	 * {@code pId}, unless null), Close goes to that page instead of EBX's default target -- the target
-	 * table for the run service, the flow record for the designer (both seen live 2026-09-15).
+	 * table for the run service, the flow record for the designer.
 	 */
 	static String closeReturnScript(final String pButtonId, final String pKey, final String pId, final String pUserId)
 	{
@@ -221,6 +220,17 @@ public final class MappingForm extends UIForm
 			MappingForm.rows(pWriter, pContext, MappingForm.HOME_WHAT);
 			MappingForm.section(pWriter, MappingForm.text(locale, "form.section.where"), MappingForm.text(locale, "form.section.where.hint"));
 			MappingForm.rows(pWriter, pContext, MappingForm.HOME_WHERE);
+			// sample rows of that table, columns classified confidential in the data catalog masked (MappingPreview, PreviewPrivacy)
+			MappingForm.section(pWriter, MappingForm.text(locale, "form.section.preview"), MappingForm.text(locale, "form.section.preview.hint"));
+			if (pContext.isCreatingRecord() || pContext.getCurrentRecord() == null)
+			{
+				pWriter.add("<div class=\"ftmfMuted\">").add(MappingForm.escape(MappingForm.text(locale, "form.preview.saveFirst"))).add("</div>");
+			}
+			else
+			{
+				pWriter.add(MappingPreview.styles());
+				pWriter.add(MappingPreview.render(locale, pContext.getSession(), pContext.getCurrentRecord()));
+			}
 		}
 	}
 

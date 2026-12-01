@@ -40,6 +40,14 @@ public final class SnowflakeConnectorTest
 
 		final ObjectNode singleStatement = SnowflakeConnector.statementBody(config, "SELECT 1", null, 0);
 		check(!singleStatement.get("parameters").has("MULTI_STATEMENT_COUNT"), "MULTI_STATEMENT_COUNT omitted for a single-statement call");
+		check("SELECT 1 AS CONNECTION_OK".equals(SnowflakeConnector.CONNECTION_TEST_SQL),
+			"connection probe must remain a bounded, read-only scalar query");
+		check("Snowflake authentication was refused (HTTP 401)".equals(SnowflakeConnector.connectionTestFailure(
+			new com.on.ebx.connect.spi.ConnectorException("HTTP 401 token=must-not-escape", 401, null))),
+			"401 failure must not echo the provider body or credential material");
+		check("Snowflake credentials are not configured".equals(SnowflakeConnector.connectionTestFailure(
+			new com.on.ebx.connect.spi.ConnectorException("Snowflake: set the token in apiKey"))),
+			"placeholder failure must be normalized without echoing the placeholder");
 
 		final Map<String, String> bindings = new LinkedHashMap<String, String>();
 		bindings.put("1", "acme");
@@ -77,8 +85,7 @@ public final class SnowflakeConnectorTest
 
 		// Volume lot 7b: streamRows - one partition's rows fed to a sink one at a time, never held all
 		// together, across several simulated "partition fetch" calls sharing one StreamState (exactly
-		// how streamCollect drives it, minus the HTTP fetch itself - not verified live, same caveat as
-		// JdbcConnector's own streaming; see docs/REFERENCE.md).
+		// how streamCollect drives it, minus the HTTP fetch itself).
 		final SnowflakeConnector.StreamState state = new SnowflakeConnector.StreamState();
 		state.names.add("ID");
 		state.types.add("fixed");

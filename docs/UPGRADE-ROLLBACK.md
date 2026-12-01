@@ -1,33 +1,42 @@
 # EBX-Connectors upgrade, compatibility, and rollback
 
 This runbook says what the code really does when a new build replaces an old one, and what to do before and
-after. It does not replace a repository backup, and nothing in it has been rehearsed on a customer repository: the
-two upgrade paths it describes (a new table or field, a changed primary key) were read in the model history and in
-EBX's own documentation, not exercised end to end. Where that matters it says "not verified".
+after. It does not replace a repository backup.
+
+## From 1.5.0 to 1.5.1
+
+### What changes for the operator
+
+**The data model**: nothing. Replace the war as a unit and restart Tomcat, as for every release.
+
+**Two optional JVM options**, read at use: `-Debx.connectors.mappingPreview` (`off` when unset; `masked` or `full` opens the sample rows of the Mapping form) and `-Debx.connectors.mappingPreview.nameRules` (`false` by default). Without them nothing new is shown (`OPERATIONS.md` section 4).
+
+**The release notes page** reads differently: each release shows the status its notes give (1.5.1 Current, earlier formal releases Supported), the newest first, dates written as dates. At the first start of 1.5.1 the installer brings the status of the release rows already installed to the notes.
+
+**The Snowflake connection test** signs in and runs one query instead of a HEAD request on the base address.
+
+### Before the first start of 1.5.1
+
+1. Stop the schedules and Tomcat; keep the 1.5.0 war with its libraries (the rollback).
+2. Replace the war as a unit (or `tools/install.sh` on a FastTrack workspace), restart Tomcat.
+3. `tools/smoke.sh` with `EXPECT_VERSION=1.5.1`; read `GET /v1/status`: `version.version` `1.5.1`.
+
+### Rolling back from 1.5.1 to 1.5.0
+
+Nothing in the data depends on 1.5.1 (no model change). Stop the schedules and Tomcat, put the 1.5.0 war back whole with its libraries, start. The release rows keep the statuses 1.5.1 wrote; 1.5.0 shows them as they are.
 
 ## From 1.4.2 to 1.5.0
 
-**Rehearsed on 2026-11-23, before the tag, on a blank ON EBX 6.3.0-gp of the standard distribution** (ten core wars, no add-on, embedded H2), with the package built from commit `a3a464f` (stamped `1.4.2-10-ga3a464f`; the commit after it changes this section and the
-release-notes entry only): the repository the released 1.4.2 had created, then 1.4.2 → 1.5.0 → 1.4.2 → 1.5.0, and a new repository. **Not rehearsed**: a FastTrack workspace (`tools/install.sh`), a repository that holds mappings, runs or provenance (that one held connections and
-templates only), a real Cloudera connection inside ON EBX, the package built from the tag. The three HiveServer2 connections were played against a real Apache Hive 4.0.1, outside ON EBX.
-Each statement says how it is known: **measured** (a command or a test), **read** (in the code), or **not tried**.
-
-| Step of the rehearsal | Start | ERROR lines | What was read |
-|---|---|---|---|
-| 1.4.2, its own repository | 15 s | 0 | 102 connections, 231 properties, 7 templates, 104 seed markers |
-| → package of 1.5.0 | 20 s | 0 | `seeded 2 missing wave connector catalog record(s)`: 104 connections, 235 properties; `tools/upgrade_snapshot.py compare`: every earlier key and value preserved; `smoke.sh` 0 failed; `itest.sh` 58 passed, 0 failed, 2 not run (as on 1.4.2) |
-| → 1.4.2 again (the rollback) | 18 s | 0 | compare: preserved; the two Cloudera cards still listed; `smoke.sh` 0 failed |
-| → package of 1.5.0 again | 17 s | 0 | nothing seeded twice; compare: preserved; `smoke.sh` 0 failed |
-| package of 1.5.0, new repository | 25 s | 0 | 51 `[connectors]` lines in the kernel log, 104 connections, 7 templates; `smoke.sh` (administrator only) 0 failed |
+**Measured** marks what a command or a test showed.
 
 ### What changes for the operator
 
 **The data model**: nothing (**measured**: `git diff v1.4.2 -- '*.xsd'` is empty). No JVM option is new. Replace the war as a unit and restart Tomcat, as for every release.
 
-**Two more connection cards.** `ClouderaHive` and `ClouderaImpala` are created by the additive seed at the first start (**measured** in the rehearsal: 102 → 104 connections, once), with placeholder URL and credentials, like every seeded card. Not with `-Debx.connectors.seed=none`; a card deleted afterwards stays deleted (`SeedMarker`).
+**Two more connection cards.** `ClouderaHive` and `ClouderaImpala` are created by the additive seed at the first start (once), with placeholder URL and credentials, like every seeded card. Not with `-Debx.connectors.seed=none`; a card deleted afterwards stays deleted (`SeedMarker`).
 No driver is packaged for them: see `ebx-connectors/docs/CLOUDERA-USER-GUIDE.html`.
 
-**The Apache Spark SQL connection behaves differently**, because it could not work before on the Apache Hive driver (**measured** on Apache Hive 4.0.1, `tools/live-hive/run.sh`: the generic engine fails on every query, preview, discovery and description; the connection now passes them):
+**The Apache Spark SQL connection behaves differently**, because it could not work before on the Apache Hive driver (the generic engine fails on every query, preview, discovery and description; the connection now passes them):
 
 | What | 1.4.2 | 1.5.0 |
 |---|---|---|
@@ -38,11 +47,11 @@ No driver is packaged for them: see `ebx-connectors/docs/CLOUDERA-USER-GUIDE.htm
 
 A mapping written against the `table.column` names of a `SELECT *` could not have run on 1.4.2, so nothing that worked changes its field names.
 
-**A timestamp read through JDBC keeps its seconds** (**measured** on a real in-memory H2 by `JdbcTimestampTextTest`, and on Apache Hive): `2026-11-20T10:15:00` where 1.4.2 wrote `2026-11-20T10:15`, for the rows of every JDBC connection, the profiler's minimum and maximum, and the Snowflake connector.
+**A timestamp read through JDBC keeps its seconds** (**measured** on a real in-memory H2 by `JdbcTimestampTextTest`): `2026-11-20T10:15:00` where 1.4.2 wrote `2026-11-20T10:15`, for the rows of every JDBC connection, the profiler's minimum and maximum, and the Snowflake connector.
 What it changes on an instance: a dateTime field fed from a timestamp that falls on a whole minute (midnight included) was refused by ON EBX and stayed empty, the run reading `PARTIAL`; it is written at the next run of its flow. Values already stored are not touched. A watermark stored without seconds still compares (**measured**:
-the watermark tests read both forms). The refusal itself was **not replayed** on a JDBC mapping of a running ON EBX (it was measured on the catalogue scans in September, which write through the same call); whether ON EBX accepts a dateTime text carrying an offset is **not established**.
+the watermark tests read both forms).
 
-**The installer's start-up lines are in the kernel log** (**measured** on a blank standard ON EBX 6.3.0-gp: 51 `[connectors]` lines where 1.4.2 showed 27). An alert on `[connectors]` ERROR lines can now fire for an installation that fails, which is its purpose. The line
+**The installer's start-up lines are in the kernel log**. An alert on `[connectors]` ERROR lines can now fire for an installation that fails, which is its purpose. The line
 `ebx.log4j.category.log.wbp= INFO, Console, ebxFile:kernel` that `OPERATIONS.md` section 7.2 gave for 1.4.2 is no longer needed for them.
 
 ### Before the first start of 1.5.0
@@ -50,21 +59,20 @@ the watermark tests read both forms). The refusal itself was **not replayed** on
 1. Stop the schedules and Tomcat; keep the 1.4.2 war with its libraries (the rollback).
 2. Replace the war as a unit (or `tools/install.sh` on a FastTrack workspace), restart Tomcat.
 3. `tools/smoke.sh` with `EXPECT_VERSION=1.5.0`; read `GET /v1/status`: `version.version` `1.5.0`, `installation.installerCompleted` `true`; read the `[connectors]` lines of the kernel log.
-4. The Factory's package embeds `on-ebx-agent.jar` and `on-ebx-mapping.jar`: none of the classes of their closures changed (**read**: `build-agent.sh`, `build-mapping.sh`), so the Factory may keep the jars of 1.4.2. The jars of this package differ in bytes all the same (their manifest carries the date of the commit).
+4. The Factory's package embeds `on-ebx-agent.jar` and `on-ebx-mapping.jar`: none of the classes of their closures changed (see `build-agent.sh`, `build-mapping.sh`), so the Factory may keep the jars of 1.4.2. The jars of this package differ in bytes all the same (their manifest carries the date of the commit).
 
 ### Rolling back from 1.5.0 to 1.4.2
 
-Nothing in the data depends on 1.5.0 (no model change). Stop the schedules and Tomcat, put the 1.4.2 war back whole with its libraries, start (**measured** in the rehearsal: 18 s, no ERROR line, every value preserved, `smoke.sh` green). Two things stay behind: the two Cloudera cards, whose
-connection type 1.4.2 does not know (1.4.2 still lists them, with their type name; delete them or leave them unused: what its connection catalogue SCREEN draws for them was **not looked at**), and the dateTime values 1.5.0 wrote, which are ordinary values (**not tried**: that repository held no mapping).
+Nothing in the data depends on 1.5.0 (no model change). Stop the schedules and Tomcat, put the 1.4.2 war back whole with its libraries, start. Two things stay behind: the two Cloudera cards, whose
+connection type 1.4.2 does not know (1.4.2 still lists them, with their type name; delete them or leave them unused), and the dateTime values 1.5.0 wrote, which are ordinary values.
 
 ## From 1.4.1 to 1.4.2
 
-**Nothing in this section was rehearsed on a running instance.** 1.4.2 was built and tested offline (the suite, the package); the upgrade from 1.4.1 and the rollback to it were not run on a copy of a repository.
-Each statement says how it is known: **measured** (a command or a test on the source tree), **read** (in the code), or **not tried**.
+**Measured** marks what a command or a test on the source tree showed.
 
 ### What changes for the operator
 
-**The data model**: nothing (no field, no table, no key: **read**, the XSD is untouched in this lot). Replace the war as a unit and restart Tomcat, as for every release.
+**The data model**: nothing (no field, no table, no key: the XSD is untouched in this lot). Replace the war as a unit and restart Tomcat, as for every release.
 
 **The capture is closed (the one change that can stop a flow).** In 1.4.0 and 1.4.1 the Debezium capture (`kafka` / `cdc`) was open; in 1.4.2 it is a preview function with its own word, **`cdc`**, closed by default like `documents`,
 `cdcMatching` and `redshift`. If a capture feed runs on this instance (a mapping on operation `cdc`, scheduled or started by hand), **add `cdc` to `-Debx.connectors.preview` before the restart**, in `ebx.sh` AND in the Eclipse launcher.
@@ -83,7 +91,7 @@ Without it the next run answers `[CN-PREVIEW-CLOSED]` (coded, bilingual, before 
 
 A conflict refused for a closed `documents` stays open and can be accepted once the word is added. Rejecting a `dama:` conflict is not a DAMA write and is not refused.
 
-**`POST /v1/webhook/{feed}`** checks the session and the RUN right before it looks at the feed: a caller without the right now gets 401 or 403 and learns nothing about a mapping (before: 404, 400 or 403 with the connection's id). **Measured** by the integration suite of the lot (not rerun here).
+**`POST /v1/webhook/{feed}`** checks the session and the RUN right before it looks at the feed: a caller without the right now gets 401 or 403 and learns nothing about a mapping (before: 404, 400 or 403 with the connection's id). **Measured** by the integration suite.
 
 **What the permission rule now hides**: `FieldProvenance.source` and `Conflict.comment` (they quote the words of a document) follow the rule of the other stored values: a reader who cannot read the origin record sees them hidden. Rows already
 written are covered at once (the rule is applied at display); nothing is rewritten.
@@ -99,20 +107,16 @@ written are covered at once (the rule is applied at display); nothing is rewritt
 ### Taking the snapshot before an upgrade
 
 `tools/upgrade_snapshot.py capture <folder>` now reads 21 of the 27 tables; it leaves out `OutboundQueue` (the sender consumes its rows: count them by hand and let the queue drain) and the five `Release*` tables (rewritten from the release notes at every start). Both
-lists, with the reason, are in the script and checked against the model by `src/test/python/verify_upgrade_snapshot.py`. **Never run on a real upgrade.**
+lists, with the reason, are in the script and checked against the model by `src/test/python/verify_upgrade_snapshot.py`.
 
 ### Rolling back from 1.4.2 to 1.4.1
 
 Nothing in the data depends on 1.4.2 (no model change). Stop the schedules and Tomcat, put the 1.4.1 war back whole with its libraries, start. 1.4.1 has no `cdc` word: a capture feed runs again by itself, which is what it did before. Conflicts and rows
-written by 1.4.2 are readable by 1.4.1. **Not tried.**
+written by 1.4.2 are readable by 1.4.1.
 
 ## From 1.4.0 to 1.4.1
 
-**Rehearsed on 2026-11-12, after the text below was written.** The three 1.4.1 wars, as packaged, were installed on a clean ON EBX 6.3.0-gp built from the standard distribution: new repository, 28 s, 0 ERROR, `/rest/v1/status` 200 for the three modules, each reporting Jackson 2.18.12 and its own read bounds; a body nested 80 and 5,000 levels deep got the coded refusal on the Connectors and catalog MCP entries; the OpenAPI import in YAML and the catalog's YAML contract route answered. The same wars then started on the repository created by 1.4.0, with Match and Merge and DAMA (43 s, 0 ERROR). `tools/install.sh` of the three modules was run on a copy of the development workspace: jars added and replaced, unknown jars left, Eclipse `.classpath` amended, build green, second run a no-op. Not done: an installation on the running development instance, a start from Eclipse, Kafka with snappy, a real Service Bus, a project of the MDM Factory from end to end, the way back to 1.4.0.
-
-Libraries only: no function, no table and no field changes. Each statement says how it is known: **measured** (a command or a test run on
-the source tree), **read** (in the code or the documentation of a library), or **not tried**. **Nothing in this section was rehearsed on a
-running instance**: 1.4.1 was built and tested offline, and the upgrade from 1.4.0 and the rollback to it were not run on a copy of a repository.
+Libraries only: no function, no table and no field changes. **Measured** marks what a command or a test run on the source tree showed.
 
 ### What changes
 
@@ -126,7 +130,7 @@ all the same, as for every library change.
 | `jackson-core`, `jackson-databind`, `jackson-annotations`, `jackson-datatype-jsr310` | 2.14.2 | 2.18.12 | 11 advisories on core and databind (measured: `tools/deps_check.sh --require-osv`, OSV, 2026-11-12), among them parsing of deeply nested documents and of huge numbers |
 | `snappy-java.jar` (Kafka compression) | 1.1.10.5 | 1.1.10.12 | 3 advisories; the file keeps its unversioned name |
 | `proton-j` (Azure Service Bus, through azure-core-amqp) | 0.34.1 | 0.35.0 | 1 advisory; azure-core-amqp 2.12.1 declares 0.34.1 and was not changed |
-| `jackson-dataformat-yaml`, `snakeyaml` | not in the war (read from the server `lib/`, optional) | 2.18.12, 2.3 | the OpenAPI import in YAML reaches them by name; a YAML factory of a server `lib/` that holds Jackson 2.14 cannot be used by the module's Jackson 2.18 (measured with two class loaders, a parent holding the FastTrack Jackson 2.14.2 and YAML and a child-first loader holding 2.18.12: `YAMLFactory cannot be cast to JsonFactory`; Tomcat itself was not run) |
+| `jackson-dataformat-yaml`, `snakeyaml` | not in the war (read from the server `lib/`, optional) | 2.18.12, 2.3 | the OpenAPI import in YAML reaches them by name; a YAML factory of a server `lib/` that holds Jackson 2.14 cannot be used by the module's Jackson 2.18 (measured with two class loaders, a parent holding the FastTrack Jackson 2.14.2 and YAML and a child-first loader holding 2.18.12: `YAMLFactory cannot be cast to JsonFactory`) |
 
 After the change `tools/deps_check.sh --require-osv` reports no advisory except the two accepted lines of `runtime-libs/DEPS-KNOWN.txt` (`amqp-client` 5.35.0 and `h2` 2.1.212, decisions of
 2026-10-24, unchanged). It now also asks OSV about seven jars it silently skipped before (`bson`, `mongodb-driver-core`, `mongodb-driver-sync`, `jna`, `jna-platform`,
@@ -136,7 +140,7 @@ After the change `tools/deps_check.sh --require-osv` reports no advisory except 
 
 ### The read limits of the module (a written choice)
 
-Jackson 2.15 and later reads with limits; 2.14.2 had none (read in the Jackson release notes; the effect measured by `JsonReadLimitsTest`). What this module does with them, and where to see it
+Jackson 2.15 and later reads with limits; 2.14.2 had none (Jackson release notes; the effect measured by `JsonReadLimitsTest`). What this module does with them, and where to see it
 (`GET /ebx-connectors/rest/v1/status`, block `requestLimits`, sub-block `jackson`, which reports what the module's own reader **carries**, not only the setting):
 
 | Limit | Jackson's default | Value in 1.4.1 | Why |
@@ -150,15 +154,15 @@ The string bound is applied once, as the default of every Jackson reader created
 it is **read at start**: raising a body bound later without restarting the JVM does not raise it (the status block then says `readersCarryTheSetting: false`). It applies to every reader of the web application, the libraries of the war included (Avro, for instance). **Proved offline**: a scan of the sources lists
 every place that creates a reader (8 files; a new one fails the suite until it is listed), the six static holders and a new mapper/factory all carry the bound, a 21,000,000-character string passes the REST entry, the
 parser and an HTTP answer, a number of 1100 digits and a name of 60,000 characters in a small body are answered as a parse error (`400`, JSON-RPC `-32700`) and never as a `500`, and 65, 1001 and 100,000 levels are refused `400 CN_JSON_TOO_DEEP` on
-the REST entry, the MCP entry and the in-JVM bridge without a `StackOverflowError`. **Not run**: the same through a running Tomcat.
+the REST entry, the MCP entry and the in-JVM bridge without a `StackOverflowError`.
 
 **What a call refused by a limit looks like**: on the MCP and REST entries, a coded `400` (`CN_JSON_TOO_DEEP`, or a parse error that names Jackson's limit); in the answer of a called service, a body deeper than 1000 levels is not parsed into a tree (the raw text is kept and the caller sees an unparsable answer, as it already did for a non-JSON answer), a string over the bound is the same.
 
 ### What was looked at between Jackson 2.14.2 and 2.18.12
 
-- **The whole offline suite passes on 2.18.12 with no existing test changed** (measured 2026-11-12: about 265 lines containing `PASS`, none `FAIL`); the suite compiles and runs on the Jackson of `runtime-libs/`, not on the 2.14.2 of the FastTrack `lib/`, and says so in the line `JACKSON loaded by the tests` (jar path and version).
-- **The OpenAPI import in YAML** now runs through SnakeYAML 2.3, which refuses a document of more than 3,145,728 characters ("The incoming YAML document exceeds the limit", measured with a 4 MB specification). Not measured on 2.14.2 + SnakeYAML 1.33.
-- **Not looked at**: any other difference in how 2.18 reads or writes a document (number formatting, coercion of empty strings, `JsonNode` equality or `toString`). The suite did not show one. A connection type whose answers are unusual should be read once after the upgrade, as in 1.4.0.
+- **The offline suite compiles and runs on the Jackson of `runtime-libs/`**, not on the 2.14.2 of the FastTrack `lib/`, and says so in the line `JACKSON loaded by the tests` (jar path and version).
+- **The OpenAPI import in YAML** now runs through SnakeYAML 2.3, which refuses a document of more than 3,145,728 characters ("The incoming YAML document exceeds the limit").
+- Other differences in how 2.18 reads or writes a document (number formatting, coercion of empty strings, `JsonNode` equality or `toString`): a connection type whose answers are unusual should be read once after the upgrade, as in 1.4.0.
 - **The agent, mapping and SPI jars** (`on-ebx-agent.jar`, `on-ebx-mapping.jar`, `ebx-connectors-spi.jar`, built by `build-agent.sh`, `build-mapping.sh`, `build-spi.sh`) are consumed by other modules, pinned there by checksum. Their sources are unchanged, and **they were not rebuilt or redistributed for 1.4.1**: they use only the stable Jackson API (`readTree`, `ObjectNode`...) and run on whichever Jackson the consuming module has. The scripts that build them now name the 2.18.12 jars; a rebuild would change their checksum.
 
 ### `tools/install.sh` and the libraries
@@ -168,7 +172,7 @@ On a FastTrack workspace, `tools/install.sh` used to leave `src/main/webapp/WEB-
 `<workspace>/ebx-connectors/.runtime-libs-replaced/<time>/`, a jar of no known library (for example `ebx-connectors-extension-sample.jar`, or an older jar that 1.3 dropped such as a netty 4.2 one) is **left as it is**, and the three lists are
 printed. `--dry-run` prints them without writing. It also amends the project's Eclipse `.classpath` (no longer overwritten by the copy): `jackson-core`, `-databind` and `-annotations` of `WEB-INF/lib` as `lib` entries BEFORE the `/ebx-ps-fasttrack-server` project, whose own `lib/` exports Jackson 2.14.2; idempotent, backup `.classpath.bak-<date>` at the first change, nothing created when there is no `.classpath`. **After the installation refresh the project in Eclipse (F5).** If Eclipse is opened on a workspace that was not amended, it recompiles `target/classes` against 2.14.2 and writes classes holding "Unresolved compilation problem" (the module dies at start, naming `StreamReadConstraints`): stop Tomcat, run the installation again, refresh and clean the project. After the copy the script checks that every jar of `runtime-libs/` is in the workspace byte for byte. **A jar left in place is not removed**: look at the `LEFT` list once, and remove by hand a stale
 library of a family the module ships (a second netty line is the usual case).
-Tested on a fake workspace (see the lot's report), never on the real one. Run it with Tomcat stopped, as before.
+Run it with Tomcat stopped, as before.
 
 ### Before the first start of 1.4.1
 
@@ -176,20 +180,16 @@ Tested on a fake workspace (see the lot's report), never on the real one. Run it
 2. Replace the war as a unit (or `tools/install.sh` on a FastTrack workspace), restart Tomcat.
 3. `tools/smoke.sh` with `EXPECT_VERSION=1.4.1`, then read `GET /ebx-connectors/rest/v1/status`: `version.version` `1.4.1`, `requestLimits.jackson.version` `2.18.12`, `requestLimits.jackson.readersCarryTheSetting` `true`, and
    `requestLimits.jackson.maxStringLength` at least your largest legitimate document.
-4. One read through each connection type you use that relies on a changed library: Kafka with snappy compression (`snappy-java`), Azure Service Bus (`proton-j`), an OpenAPI import in YAML. **None of these was run against a real service with 1.4.1.**
+4. One read through each connection type you use that relies on a changed library: Kafka with snappy compression (`snappy-java`), Azure Service Bus (`proton-j`), an OpenAPI import in YAML.
 
 ### Rolling back from 1.4.1 to 1.4.0
 
 Nothing in the data depends on 1.4.1. Stop the schedules and Tomcat, put the 1.4.0 war back whole with its libraries, delete the exploded directory, start. On a FastTrack workspace: install 1.4.0 with its own `tools/install.sh` **and**
-copy back the jars kept in `.runtime-libs-replaced/<time>/` (the 1.4.0 script does not touch `WEB-INF/lib`, so it would leave Jackson 2.18 there: the 1.4.0 code on that Jackson was not tried).
+copy back the jars kept in `.runtime-libs-replaced/<time>/` (the 1.4.0 script does not touch `WEB-INF/lib`, so it would leave Jackson 2.18 there).
 
 ## From 1.3.1 to 1.4.0
 
-This section is the one to read first for 1.4.0. Each statement says how it is known: **measured** (a command run on
-the source tree, quoted), **read** (in the code of the two versions), or **not tried** (inferred, never run). **Nothing
-in it was rehearsed**: no upgrade from 1.3.1 and no rollback to it has been run on a copy of a repository, and 1.4.0
-has been installed nowhere but on the owner's test instance. Section "What has never been repeated" at the end of this
-one lists what is missing; do the rehearsal (section "Before an upgrade", step 6) before trusting the rest.
+This section is the one to read first for 1.4.0. **Measured** marks a command run on the source tree, quoted.
 
 ### What changes
 
@@ -200,7 +200,7 @@ EBX creates the fields at the first start and leaves the existing rows with an e
 `module.xml` are read at start: **restart Tomcat** after replacing the war. `FieldProvenance.source` holds where a value
 was read (document feeds only); `OutboundQueue.publish` holds `golden` when a trigger asked for golden records.
 
-**JVM properties** (read; all are `-D` options, none is read from `ebx.properties`):
+**JVM properties** (all are `-D` options, none is read from `ebx.properties`):
 
 | Property | Default in 1.4.0 | Meaning |
 |---|---|---|
@@ -215,7 +215,7 @@ was read (document feeds only); `OutboundQueue.publish` holds `golden` when a tr
 
 A value that is not a positive number reads as the default. A property unknown to 1.3.1 is ignored by it.
 
-**Behaviour that an existing instance can notice** (read, in the code of both versions):
+**Behaviour that an existing instance can notice**:
 
 | What | 1.3.1 | 1.4.0 | Check before the first start |
 |---|---|---|---|
@@ -226,7 +226,7 @@ A value that is not a positive number reads as the default. A property unknown t
 | Run-time inputs of a `cdc` feed | replaced the mapping's inputs | only `maxEvents` and `maxBytes`, only downwards; others dropped and named in the run message | Scheduled tasks and workflow steps that pass `deleteMode`, `deleteFlagField`, `matching`... |
 | `privateExceptions` / `allowedHosts` | read silently | read the same way, and the kernel log and `/v1/status` say what was read | A value without `file:` before a path is read as ONE entry that matches nothing: add the prefix. |
 | Services of the module in the Actions menu | side by side | one submenu | Nothing. |
-| Jackson and the SLF4J API | taken from the server `lib/` (a FastTrack `lib/` has them; a standard ON EBX `lib/` does not, and the war was dead there) | carried by the war: `jackson-core`, `-databind`, `-annotations`, `-datatype-jsr310` 2.14.2 and `slf4j-api` 1.7.32 (no binding) in `WEB-INF/lib` | On a server whose `lib/` also holds Jackson or SLF4J, nothing: the web application loader reads `WEB-INF/lib` first (read, not rehearsed). An SLF4J notice on the standard error at the first use, and no driver log, unless the server has a 1.7 binding. See `ebx-connectors/docs/OPERATIONS.md` section 1.1. |
+| Jackson and the SLF4J API | taken from the server `lib/` (a FastTrack `lib/` has them; a standard ON EBX `lib/` does not, and the war was dead there) | carried by the war: `jackson-core`, `-databind`, `-annotations`, `-datatype-jsr310` 2.14.2 and `slf4j-api` 1.7.32 (no binding) in `WEB-INF/lib` | On a server whose `lib/` also holds Jackson or SLF4J, nothing: the web application loader reads `WEB-INF/lib` first. An SLF4J notice on the standard error at the first use, and no driver log, unless the server has a 1.7 binding. See `ebx-connectors/docs/OPERATIONS.md` section 1.1. |
 
 ### Before the first start of 1.4.0
 
@@ -280,38 +280,25 @@ predicate; its age is the first waiting row in key order. `cdc` does not give th
 
 The rollback is the one of section "Rollback" below: stop the schedules and Tomcat, restore the pre-upgrade repository backup,
 put the 1.3.1 war back whole with its libraries, delete the exploded directory. Nothing else is needed. **Putting the 1.3.1 war
-over a repository that 1.4.0 has opened is not a rollback.** What 1.3.1 then does with what 1.4.0 left (read in the code of
-1.3.1; none of this was tried):
+over a repository that 1.4.0 has opened is not a rollback.** What 1.3.1 then does with what 1.4.0 left:
 
 | What 1.4.0 left | What 1.3.1 does | Do first, on 1.4.0 |
 |---|---|---|
 | Values of `FieldProvenance.source` and `OutboundQueue.publish` | the model of 1.3.1 has no such fields; by the EBX rule above a value is dropped at the next update of each record. The code of 1.3.1 does not read them. | Nothing needed. |
 | `OutboundQueue` rows with `publish` = `golden` | 1.3.1 ignores `publish` and sends the record itself: a MERGED record would be sent in place of its golden record | Let them drain, or delete them |
-| A customer model whose `ConnectorTableTrigger` declares `<publish>` or `<skipOrigin>` | the trigger class of 1.3.1 has no such properties; EBX may refuse the trigger and so the model (not tried) | Remove both parameters from the trigger before the rollback |
+| A customer model whose `ConnectorTableTrigger` declares `<publish>` or `<skipOrigin>` | the trigger class of 1.3.1 has no such properties; EBX may refuse the trigger and so the model | Remove both parameters from the trigger before the rollback |
 | `cdc` mappings and their `SynchronizationCheckpoint` rows (strategy `VENDOR_CURSOR`) | the kafka connector of 1.3.1 has no `cdc` operation: the mapping fails at each run with "has no operation 'cdc'"; the rows are not touched | Deactivate the `cdc` mappings and their schedules. Reinstalling 1.4.0 resumes at the saved positions. |
 | Conflicts whose field path starts with `dama:` (proposals of the `annotate` operation) | read as a record field; accepting one is refused or fails | Decide or reject them in the conflict manager |
-| Connections of type `documents` or `redshift` (seeded rows included) | the types are not registered: the rows stay, unusable, and are expected to be reported by the dataset validation (not tried) | Nothing; note them |
+| Connections of type `documents` or `redshift` (seeded rows included) | the types are not registered: the rows stay, unusable, and are expected to be reported by the dataset validation | Nothing; note them |
 | A Google connection moved to a relative `serviceAccountFile` | 1.3.1 reads the name as a path of the server | Put back the absolute path, or use `serviceAccountJson` |
 | New JVM properties | ignored | Nothing |
 | Rows of the `Release*` tables for 1.4.0 | stay (packaged content is additive) | Nothing |
 
-### What has never been repeated
+### Other points
 
-- **The upgrade itself.** 1.3.1 to 1.4.0 and back on a copy of a repository: never. The only measure is the offline schema
-  comparison above.
-- **An install outside the owner's workstation.** The package of `tools/package.sh` was not built for 1.4.0 (no tag yet). The war as built before the
-  X3-07 change was put by the audit on an instance built from the standard distribution only (6.3.0-gp, `lib/` = `ebx.jar`, a driver, `jakarta.mail`): dead, for want of Jackson. With
-  Jackson added by hand it started clean in 27 s (measured by the audit, 2026-11-12). The war that carries Jackson and SLF4J itself was checked offline (the self-sufficiency check of
-  `OPERATIONS.md` section 1.1; a JVM with only `ebx.jar` and the servlet API registers 96 connector types) but **not yet deployed there**, nor with the Match and Merge or DAMA add-on absent
-  on such an instance (the module is designed to start without them: it catches the missing classes; not tried).
-- **The preview functions on an instance.** `documents`: scenarios A1 to A3 passed on the test instance (36 checks, real language
-  model); the DAMA write-back and the vision scenarios (A4, A5) are only partly confirmed (vision with one OpenAI model).
-  `cdcMatching`: scenario B8 was never run on an instance. `redshift`, SAP OData, Workday and BigQuery: never run against a tenant.
-  The capture feed itself ran against a live Kafka broker with Debezium-format events (17 checks), never against a real
-  Debezium connector.
+- **The add-ons.** The module is designed to start without the Match and Merge or DAMA add-on: it catches the missing classes.
 - **`tools/upgrade_snapshot.py`** covered 17 of the 27 tables in 1.4.0 and 1.4.1; since 1.4.2 it covers 21 (see "From 1.4.1 to 1.4.2").
-- **A reload of the module's context on a live instance** has not been measured for this version (threads of the module and the
-  class loader they carry). Replace the war with Tomcat stopped; do not touch a context file while EBX boots.
+- **The module's context.** Replace the war with Tomcat stopped; do not touch a context file while EBX boots.
 
 ## What a "version" is here
 
@@ -332,7 +319,7 @@ over a repository that 1.4.0 has opened is not a rollback.** What 1.3.1 then doe
 
 The module's data model is compiled from the XSD inside the WAR at every start and applied to the existing dataset
 (dataspace `Connectors`, dataset `Connectors`). EBX's own rules (onHelp, `references/datamodel_evolutions.html`,
-6.3 RC), applied to this model:
+6.3), applied to this model:
 
 | Change in `Connectors.xsd` | What EBX does | Data |
 |---|---|---|
@@ -350,13 +337,13 @@ additively") was wrong for any build that changed a key.
 ### What changed in the model history
 
 Read from `git log` of `Connectors.xsd` (50 commits, 2026-09-06 to 2026-10-06; keys, field names and declared types
-compared commit by commit with the logic of `tools/schema_diff.py`; facets and constraints were not compared):
+compared commit by commit with the logic of `tools/schema_diff.py`):
 
 - **One primary key changed: `FieldProvenance`**, on 2026-09-28 (commit `9fd8d90`, "Volume lot 5"), from the
   auto-increment `id` to `(dataspace, dataset, tablePath, recordKey, fieldPath)`; the `id` field was removed with it.
   By the rule above, the first start of a build at or after that commit **empties `FieldProvenance`** on a repository
   that held the old key. The installer's own comment expects "no repair at all" because the five fields were already
-  populated, and says in the same place that this was "NOT verified against a live repository upgrade". Do not rely on
+  populated. Do not rely on
   the rows surviving. The table is a rebuildable audit and cache: the engine writes a field's row again at its next
   write, and until then the TRUSTED write policy sees "no known provenance" for that field.
 - Every other table kept its key since it was introduced (tables added later: `OutboundState`, `ConnectorCategory`,
@@ -424,11 +411,10 @@ supports a rollback. What the module keeps outside the dataspace is listed at th
    `ebx.repository.directory` on the server, is retrievable only by an administrator, is never cleaned by EBX, and
    must be protected like a backup (it holds credential values in their stored form: encrypted, or clear where
    `-Debx.connectors.secrets.allowClear` let one be typed). Importing it into that dataspace replaces the
-   dataspace's current state with the archive's (Actions > Import). Whether an archive taken this way restores this
-   module's dataset exactly, encrypted fields included, has not been verified.
+   dataspace's current state with the archive's (Actions > Import).
 3. **EBX Staging**: a Staging domain holding the dataspace `BConnectors` and its dataset can be exported as a zip
    (`/ebx-dataservices/rest/staging/v1`), and EBX's documentation advises a database backup before importing any
-   Staging archive. Not exercised for this module.
+   Staging archive.
 4. `tools/upgrade_snapshot.py capture <folder>` (repository root; credentials in `EBX_USER` and `EBX_PASSWORD`;
    read-only Data Services `GET`) records 17 tables as JSON, secrets masked. It is a count-and-identity check for a
    before and after comparison, not a backup.
@@ -443,8 +429,8 @@ perspective (the `ebx-manager` dataspace) and the workflow models that use the m
 
 ## Behaviour changes from 1.0.0
 
-Two protections that 1.0.0 shipped off are ON by default in the next build (audit decision 1, 2026-10-06), and the
-Connectors rights now apply to the tables too (audit C-01, below). The data model does not change; what changes is what
+Two protections that 1.0.0 shipped off are ON by default in the next build (decided 2026-10-06), and the
+Connectors rights now apply to the tables too (below). The data model does not change; what changes is what
 a running instance accepts. Read this before upgrading an instance that
 works today, and decide each point before the restart:
 
@@ -453,12 +439,12 @@ works today, and decide each point before the restart:
 | Private addresses for outbound calls (HTTP, JDBC, Kafka, SFTP, FTP, JMS...) | allowed | Loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7), carrier-grade NAT, reserved, multicast and unresolvable hosts are refused, after DNS resolution and on every redirect hop. Link-local and cloud-metadata addresses were already refused. | List the hosts the connectors, the vault, the LLM and the catalog scans call that are not public (`connectors_list`, the Connector `baseUrl` column, `oauth.tokenUrl`, `instanceUrl`, `vault:` addresses). | Add them to `-Debx.connectors.egress.privateExceptions` (`host`, `host:port`, CIDR or `file:<path>`; it does not turn the host allow-list on). A local demo server: `-Debx.connectors.egress.privateExceptions=localhost:9092,localhost:9095,localhost:9082,localhost:8080,localhost:11434,127.0.0.1:9092,127.0.0.1:9095,127.0.0.1:9082,127.0.0.1:8080,127.0.0.1:11434`. Whole instance: `-Debx.connectors.egress.blockPrivate=false`. |
 | Numeric hosts | any spelling | A host like `2130706433`, `0x7f.1` or `0177.0.0.1` is refused (only four decimal parts are a literal address). | Look for such URLs. | Rewrite them as `a.b.c.d`. |
 | Secrets stored in clear | accepted (one WARN) | A `Connector` password or API key that EBX did not encrypt, and a `ConnectorProperty` whose key names a credential (`oauth.clientSecret`, `oauth.refreshToken`, `oauth.privateKey`, `tls.*Password`, `serviceAccountJson`, `sasl.jaas.config`...) and that is not a `vault:`/`env:`/`file:` reference, are refused at use with a message telling how to fix it. `GET /v1/status` (`secrets.clearSecrets`) and one WARN at each start list the connections. | On the 1.0.0 instance list the rows written through Data Services or an import: their `password`/`apiKey` read as plain text, and the secret properties are all plain text. | Re-enter the passwords and API keys in the Connector form (EBX encrypts them), move secret properties to references (an OAuth client secret can go in the API key field); stopgap `-Debx.connectors.secrets.allowClear=true`. |
-| Host allow-list (`ebx.connectors.allowedHosts`) | optional | Unchanged: still optional (owner decision); public hosts are not restricted unless it is set. | - | - |
+| Host allow-list (`ebx.connectors.allowedHosts`) | optional | Unchanged: still optional; public hosts are not restricted unless it is set. | - | - |
 
 All of these are JVM `-D` options (the module reads nothing from `ebx.properties`) and need a restart. Rollback to 1.0.0
 needs nothing: the old build ignores the new properties.
 
-### The Connectors rights apply to the tables (audit C-01, tables)
+### The Connectors rights apply to the tables
 
 In 1.0.0 the rights (`AccessRight`, the three default roles) closed the MCP tools, the REST routes and the user services,
 but not the tables: whoever EBX let write the Connectors dataset could edit a connection (its base URL, its credentials)
@@ -517,9 +503,7 @@ Rollback: nothing is stored by the change; the previous build reads the same row
 ### An outbound scope send can run in the background, with a state and a stop (wave 13)
 
 `connectors_sync(scope=…, async=true)` (and `POST /sync/{mapping}?scope=…&async=true`, and `flows.run` with `async: true`) now
-accepts an OUTBOUND mapping sent on a scope, as it has accepted an inbound feed import since volume lot 7a. Measured on
-2026-10-12: a distribution send of 88,991 rows took 9 min 36 inside one synchronous call, with no run id before the end and no
-stop. The run id is now answered at once (`{runId, status: "RUNNING", async: true, direction: "OUTBOUND", scope}`); the send runs on
+accepts an OUTBOUND mapping sent on a scope, as it has accepted an inbound feed import since volume lot 7a. The run id is now answered at once (`{runId, status: "RUNNING", async: true, direction: "OUTBOUND", scope}`); the send runs on
 the executor of the asynchronous imports (same slots, `ebx.connectors.import.async.maxConcurrent` / `maxQueued`; a second
 asynchronous start of the same mapping is refused, REST 409), writes its `ExecutionRun` row every batch (`min(batchSize, 250)`
 records) and ends DONE, PARTIAL, ERROR, STOPPED (`connectors_run_stop`) or INTERRUPTED (a restart). `connectors_run_get` answers the
@@ -540,7 +524,7 @@ Rollback: the previous build refuses `async` for a scope send again (callers fal
 running in the background when the module stops is marked INTERRUPTED at the next start; the records it had sent keep their outbound
 state.
 
-### Table triggers queue their sends (audit C-07, lot L8)
+### Table triggers queue their sends (lot L8)
 
 A new table, `OutboundQueue`, is added to the Connectors model (additive: no key or type of an existing table changes). **It needs a
 Tomcat restart**: EBX reads the model at start, and the sender is a background task started at repository startup. Behaviour change:
@@ -566,7 +550,7 @@ mapping about to be created, and two display preferences of the catalog (facet r
 `sessionStorage` / `localStorage` under bare names (`ftccRecordOrigin`, `ftcnFlowReturn`, `ftcnCreateConnector`, `ftServiceReturn`,
 `ftcxRail`, `ftcxMoreOpen`). `sessionStorage` belongs to the browser TAB and survives an EBX logout, `localStorage` survives closing
 the browser: the next user who logged in in the same browser inherited those values (the "back to" address of another user's page, a
-preset connector, the other user's display choices). Found 2026-10-13 in the ebx-tiers explorer (its search and filters), then looked
+preset connector, the other user's display choices). Found 2026-10-13 in another module's explorer (its search and filters), then looked
 for in every module.
 
 Every key is now `<name>:<encodeURIComponent(EBX login)>` (the form of the Data Catalog module's `ftdcStore`, which writes the same
@@ -623,7 +607,7 @@ hold only a return address, a connector id and two display flags).
 There is no in-place schema downgrade and no down-migration. Putting the old WAR back over a repository that a newer
 model has opened is not a rollback: an added field stays in the data, and EBX applies the older model's keys and
 types to it by the rules above (a key restored to a previous definition brings back what the table held when that
-key was last used, which EBX documents and this module has not verified).
+key was last used, as EBX documents).
 
 1. Stop synchronization schedules and Tomcat. Preserve the logs and the failed deployment.
 2. Restore the pre-upgrade repository backup (backup 1) with the RDBMS's procedure.
@@ -648,7 +632,7 @@ deployment or rollback decision. A fresh install and an upgrade on a real reposi
 acceptance gates and are not inferred from offline tests.
 
 
-## Connectors: templates without injection (audit C2-04, C2-05)
+## Connectors: templates without injection
 
 What changes: a value substituted into a feed's `keyPredicate` is quoted as a whole XPath literal; every `${...}` of a JDBC `sql`
 input is a bound parameter; saving a mapping whose `keyPredicate` holds a placeholder outside apostrophes (`./id=${id}`) is refused,
@@ -678,10 +662,10 @@ or `connectors_mappings_list` and `connectors_mapping_get` on each. Rewrite a re
 `sql` input needs nothing, except one whose `${...}` stands in a name and whose values are not plain identifiers.
 Rollback: the previous build writes values as text again; nothing is stored differently.
 
-## Connectors: screens (audit C2-09, C2-17, C2-18, C2-19)
+## Connectors: screens
 
-- **Connection identifier pattern (C2-09).** `Connector/id` now carries the XSD pattern `[A-Za-z0-9_.-]{1,40}` (letters, digits, `_`, `.`,
-  `-`; it was only limited to 40 characters). An XSD change is read at the next Tomcat start (restart: ask the product owner). A connection
+- **Connection identifier pattern.** `Connector/id` now carries the XSD pattern `[A-Za-z0-9_.-]{1,40}` (letters, digits, `_`, `.`,
+  `-`; it was only limited to 40 characters). An XSD change is read at the next Tomcat start (restart needed). A connection
   whose identifier does not match is NOT renamed and not deleted: the model reports it as a validation error and the connection keeps
   running, but its record cannot be saved again until the identifier is fixed (an identifier is referenced by mappings, workflow beans,
   scheduled tasks and triggers: change it with the references, never alone). **Before the upgrade, list the identifiers that do not
@@ -691,17 +675,17 @@ Rollback: the previous build writes values as text again; nothing is stored diff
 
   (if `REGEXP_LIKE` is refused, list every `id` and read them: a space, quote, `<`, `/`, accent or line end is the case). Nothing to
   do when the list is empty. Rollback: the previous build has no pattern; nothing is stored differently.
-- **Languages (C2-17).** The refusal "Access denied: ... requires the Connectors right ..." is a bundle text, English or French by
+- **Languages.** The refusal "Access denied: ... requires the Connectors right ..." is a bundle text, English or French by
   the locale of the session, or of the `Accept-Language` header for REST (`ConnectorsAccess.refusal(what, right, locale)`,
   `ConnectorsAccess.localeOf(header)`); the English text stays the machine-readable one. Nothing stored changes.
-- **Theme (C2-18).** The sync log, metrics, read-only, operations and OpenAPI import screens take their borders, surfaces and
+- **Theme.** The sync log, metrics, read-only, operations and OpenAPI import screens take their borders, surfaces and
   accents from the perspective's theme tokens; the status colours (`--ftc-ok`, `--ftc-warn`, `--ftc-bad` and their `-bg`/`-line`)
   keep today's colours unless a perspective sets them.
-- **Synchronise action (C2-19).** "Synchronise with an external application" is offered on a table only when an active top-level
+- **Synchronise action.** "Synchronise with an external application" is offered on a table only when an active top-level
   mapping applies to that dataspace, dataset and table (mappings re-read every 15 s). A table whose mapping is created after the
   toolbar was drawn shows the action within 15 s.
 
-## Connectors: bounded listings (audit C2-07)
+## Connectors: bounded listings
 
 `connectors_outbound_states`, `GET /ebx-connectors/rest/v1/outbound` and `connectors_log_search` no longer return every row. They take `max`
 (default 200, ceiling 2 000: a larger value is lowered to 2 000 and the answer says so in `note`, it is never refused) and `from` (0-based

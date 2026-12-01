@@ -72,7 +72,7 @@ Base : `/ebx-connectors/rest/v1`, authentification EBX standard (Basic, jeton, s
 
 Tous acceptent `?dryRun=true` (simulation) et `?predicate=` à la place de `key`. Le webhook n'a qu'un
 mode : une session EBX (Basic, jeton ou SSO) d'un utilisateur qui a le droit RUN, l'import tournant sous
-cet utilisateur. Les modes « secret partagé » (`X-Webhook-Secret`) et « signature » ont été retirés (audit C2-10) ;
+cet utilisateur. Les modes « secret partagé » (`X-Webhook-Secret`) et « signature » ont été retirés ;
 envoyer le document depuis un compte EBX technique.
 
 ```bash
@@ -178,7 +178,7 @@ validation (avertissements) signalent ensuite tout mapping, règle ou entrée qu
 `./build-spi.sh` produit `dist/ebx-connectors-spi.jar` (+ sources) : le contrat à donner à un développeur tiers.
 Son connecteur (classe implémentant `com.on.ebx.connect.spi.Connector` + fichier
 `META-INF/services/com.on.ebx.connect.spi.Connector`) se dépose en jar dans `WEB-INF/lib/`. Exemple complet :
-projet `../ebx-connectors-extension-sample` (Nominatim), déjà déployé ici.
+projet `../ebx-connectors-extension-sample` (Nominatim).
 
 ## Documentation
 

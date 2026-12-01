@@ -43,7 +43,7 @@ import com.on.ebx.connect.spi.ConnectorOperationDescriptor;
 import com.on.ebx.connect.spi.Operation;
 
 /**
- * Unstructured document feed (Gartner lot A): reads PDF, DOCX and plain-text documents, asks the
+ * Unstructured document feed (gap lot A): reads PDF, DOCX and plain-text documents, asks the
  * module's LLM connector for the attributes of a target table, and returns one item per document that a
  * normal inbound mapping imports. Each attribute comes with a confidence and the words of the document
  * that state it; the item's confidence envelope ({@link DocumentExtraction}) makes the mapping engine

@@ -95,7 +95,7 @@ public final class ConnectorsPaths
 		public static final Path TRUST = Path.parse("./trust");
 		public static final Path VALUE = Path.parse("./value");
 		public static final Path WRITTEN_AT = Path.parse("./writtenAt");
-		/** Gartner lot A: where the value was read (document, page, snippet); optional column. */
+		/** Gap lot A: where the value was read (document, page, snippet); optional column. */
 		public static final Path SOURCE = Path.parse("./source");
 	}
 

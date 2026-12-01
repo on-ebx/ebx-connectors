@@ -20,8 +20,8 @@ final class UnchangedRowDetector
 	 *        ({@code SchemaNode.formatToXsString}), or {@code null} when the field is empty
 	 * @param pIncomingXsString the value the mapping computed for that field, or {@code null} when no
 	 *        rule of the mapping produced one
-	 * @return whether the two are the same value for this purpose. EBX stores an empty string as null
-	 *         (see the CLAUDE.md XPath note on {@code osd:is-null}), so null and "" both mean "no
+	 * @return whether the two are the same value for this purpose. EBX stores an empty string as null,
+	 *         so null and "" both mean "no
 	 *         value" here and compare equal to each other
 	 */
 	static boolean sameValue(final String pCurrentXsString, final String pIncomingXsString)

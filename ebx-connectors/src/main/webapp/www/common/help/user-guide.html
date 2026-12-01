@@ -67,7 +67,7 @@
 <tr>
 <td><strong>Enrichment</strong></td>
 <td>Running one or several mappings on a record or a table: from the user interface, the REST API, a workflow, a scheduled task or a table trigger.</td>
-<td>Enrich <em>Exemplar Industries</em> with Wikidata, INSEE and VIES</td>
+<td>Enrich <em>Air Liquide</em> with Wikidata, INSEE and VIES</td>
 </tr>
 </tbody>
 </table>
@@ -292,7 +292,7 @@ curl -u user:pwd -X POST &quot;http://localhost:8080/ebx-connectors/rest/v1/enri
 
 # a document pushed by an external application through a feed mapping (webhook)
 curl -u user:pwd -X POST &quot;http://localhost:8080/ebx-connectors/rest/v1/webhook/34&quot; -H &quot;Content-Type: application/json&quot; \
-     -d '{&quot;items&quot;:[{&quot;siren&quot;:&quot;123456789&quot;,&quot;name&quot;:&quot;Exemplar Industries&quot;,&quot;city&quot;:&quot;Paris&quot;,&quot;country&quot;:&quot;FR&quot;}]}'
+     -d '{&quot;items&quot;:[{&quot;siren&quot;:&quot;552096281&quot;,&quot;name&quot;:&quot;Air Liquide&quot;,&quot;city&quot;:&quot;Paris&quot;,&quot;country&quot;:&quot;FR&quot;}]}'
 </code></pre>
 <p>The answer details each mapping (<code>status</code>, <code>message</code>, <code>changes</code>, <code>conflicts</code>) and summarises: <code>ok</code>, <code>errors</code>, <code>conflicts</code>, <code>hasConflicts</code>.</p>
 <h3 id="from-a-workflow">From a workflow</h3>
@@ -337,7 +337,7 @@ opens anything.</p>
 <li>every write by a connector is recorded in <strong>Field provenance</strong>: record, field, connector, trust, value, date. This is the audit trail of the enrichment;</li>
 <li>a rule with the <strong>Trusted</strong> policy writes when the field is empty, or when its source is at least as trusted as the one that wrote the current value. A source can therefore refresh its own data, and a better source corrects a worse one; but a weaker source never overwrites silently: its proposal goes to the <strong>Conflict</strong> table.</li>
 </ul>
-<p>Example on <em>Exemplar Industries</em>: Wikidata (40) fills the empty legal name with "Exemplar Industries"; the INSEE-based <em>Recherche d'entreprises</em> connector (85) overwrites it with the official name; when Wikidata runs again it is refused and a conflict is logged; VIES (80), which prefixes the legal form, is refused too. On <em>Microsoft France</em>, whose name was typed before the module existed (provenance unknown = manual = 100), every connector proposal ends as a conflict.</p>
+<p>Example on <em>Air Liquide</em>: Wikidata (40) fills the empty legal name with "Air Liquide"; the INSEE-based <em>Recherche d'entreprises</em> connector (85) overwrites it with the official name; when Wikidata runs again it is refused and a conflict is logged; VIES (80), which prefixes the legal form, is refused too. On <em>Microsoft France</em>, whose name was typed before the module existed (provenance unknown = manual = 100), every connector proposal ends as a conflict.</p>
 <h2 id="9-managing-conflicts">9. Managing conflicts</h2>
 <p>Conflicts are steward decisions. Three ways to know that some are waiting:</p>
 <ul>

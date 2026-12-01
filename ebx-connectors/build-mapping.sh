@@ -3,7 +3,7 @@
 # transitive closure) on its own, for a sibling module (ebx-mdm-factory) to embed in its WEB-INF/lib
 # and drive landing->staging transfers with Connectors' own rule pipelines, without depending on
 # Connectors at runtime or compiling against the rest of com.on.ebx.connect. See
-# docs/TARGET-MAPPING.md sec 1 and 5 (lot 0) in the ebx-mdm-factory-target-mapping worktree for why.
+# docs/TARGET-MAPPING.md sec 1 and 5 (lot 0) of ebx-mdm-factory for why.
 #
 # The source list below is not the sec-1 list copied verbatim: that list was produced by a script
 # that also matched class names inside comments, so it over-counted. This one was measured with
@@ -47,7 +47,7 @@ LB="${EBX_LIB_DIR:-$FASTTRACK_DIR/ebx-ps-fasttrack-server/lib}"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
-# the EBX API jar: ebx.jar on a standard ON EBX installation, ebx-lib.jar on a FastTrack one (same bytes) - audit X3-07
+# the EBX API jar: ebx.jar on a standard ON EBX installation, ebx-lib.jar on a FastTrack one (same bytes)
 EBX_API_JAR=""
 for candidate in "$LB/ebx.jar" "$LB/ebx-lib.jar"; do
 	if [[ -f "$candidate" ]]; then EBX_API_JAR="$candidate"; break; fi
@@ -156,7 +156,7 @@ if [[ -n "$UNEXPECTED" ]]; then
 	exit 2
 fi
 
-# reproducible (audit F3-100, 1.4.2): see tools/jar_repro.sh. EBX_JAR_OUT_DIR is where the jar goes (default dist/); tools/package.sh sets it.
+# reproducible (1.4.2): see tools/jar_repro.sh. EBX_JAR_OUT_DIR is where the jar goes (default dist/); tools/package.sh sets it.
 source "$HERE/tools/jar_repro.sh"
 EPOCH="$(repro_epoch "$HERE")"
 VERSION="$(repro_version "$EPOCH")"

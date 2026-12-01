@@ -22,7 +22,7 @@ import com.on.ebx.connect.spi.ConnectorConfig;
 import com.on.ebx.connect.spi.ConnectorException;
 
 /**
- * Gartner lot A, offline: PDF text extraction on generated PDFs (simple font, composite font with a
+ * Gap lot A, offline: PDF text extraction on generated PDFs (simple font, composite font with a
  * ToUnicode map inside an object stream, scanned page, encrypted file), plain text and HTML pages, the
  * extraction answer with snippet verification and the confidence cap, and the documents connector with a
  * stubbed model (upload, folder confinement, extractAll that survives one broken document).

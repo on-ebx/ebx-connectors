@@ -58,7 +58,7 @@ public final class ConflictResolver
 	 * the same conflict on this JVM, and {@link #accept}/{@link #reject} re-read the conflict's live
 	 * status under the lock instead of trusting the caller's snapshot. This closes the double-decision
 	 * race for a single-node deployment; a multi-node deployment still needs a real claim/version
-	 * mechanism (not implemented here — see the security review of September 2026, finding 11).
+	 * mechanism (not implemented here — see SECURITY-REVIEW-2026-09-11.md, finding 11).
 	 */
 	private static Object lockFor(final String pId)
 	{
@@ -546,7 +546,7 @@ public final class ConflictResolver
 				mapping = null;
 			}
 			final List<MappingResult.Change> changes = new ArrayList<MappingResult.Change>();
-			// Gartner lot A: a document-feed proposal keeps its document, page and snippet in the provenance of the accepted value
+			// Gap lot A: a document-feed proposal keeps its document, page and snippet in the provenance of the accepted value
 			final String detected = pConflict.getString(ConnectorsPaths.Conflict.COMMENT);
 			changes.add(new MappingResult.Change(fieldPath, before, proposed, detected != null && detected.startsWith("confidence ") ? detected : null));
 			provenanceSaved = this.repository.recordProvenance(pSession, written, mapping, asProposed, changes);

@@ -89,7 +89,7 @@ public final class ChatWebhookConnector extends AbstractRestConnector
 	/**
 	 * The generic HEAD probe answers 400 on every webhook, valid or not. A Slack webhook is probed with an empty JSON
 	 * body instead: Slack refuses it without posting anything, with 400 invalid_payload (or no_text) when the URL is
-	 * valid and 403 invalid_token / 404 no_service when it is not (measured on hooks.slack.com, 2026-09-15). A Teams
+	 * valid and 403 invalid_token / 404 no_service when it is not. A Teams
 	 * or Power Automate webhook has no such refusal (an empty body can start the flow): not verifiable.
 	 */
 	@Override

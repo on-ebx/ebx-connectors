@@ -26,7 +26,7 @@ import com.orchestranetworks.service.Session;
  * recommends): an in-memory map business key to record key ({@link BusinessKeyIndex}), built by one streaming read of
  * the table once the run has asked a few times, bounded by {@code -Debx.connectors.feed.keyIndex.maxRows} (default
  * 2000000, 0 turns it off). Every XPath predicate on a field that is not the primary key scans the table, so the
- * alternative is one scan per row (CLAUDE.md sections 5 and 15).</li>
+ * alternative is one scan per row.</li>
  * <li><b>The XPath predicate</b>, for any other shape and whenever the two above cannot answer exactly.</li>
  * </ol>
  * The index answers what the predicate would: a record is trusted only after it has been read again and still holds

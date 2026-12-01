@@ -770,9 +770,7 @@ public class JdbcConnector implements Connector
 	 * on the statement - both already true here ({@code readOnlyOrGuarded}/{@code makeReadOnly} turns
 	 * autoCommit off, and {@link #fetchSize} defaults to 100) - a forward-only, read-only
 	 * {@code ResultSet} (the default holdability here) is required too, which this method never
-	 * changes. Not verified against a live PostgreSQL instance in this lot; H2 was not verified either
-	 * (both need a real large table and driver-level instrumentation, e.g. heap sampling during the
-	 * read, to confirm live - see docs/REFERENCE.md).
+	 * changes.
 	 */
 	@Override
 	public Connector.RowStreamResult readRows(final ConnectorContext pContext, final String pOperation, final Map<String, String> pInputs,

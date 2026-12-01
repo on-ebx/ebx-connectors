@@ -159,7 +159,7 @@ public final class ProductPublisherTest
 	}
 
 	/** {@code mdmState(...)} yields a state name whatever its source field is, so its column is text; {@code golden(...)}
-	 * keeps the type of the key it resolves; neither is a key of the published table. Seen live: a key table typed
+	 * keeps the type of the key it resolves; neither is a key of the published table. A key table once typed
 	 * its MDM_STATE column NUMBER, from the integer primary key the rule reads. */
 	private static void testCrosswalkColumnKinds() throws Exception
 	{
@@ -710,7 +710,7 @@ public final class ProductPublisherTest
 
 	private static ConnectorContext fakeContext()
 	{
-		return null; // the fake publisher never touches it; the real EbxRecordSource/SnowflakeConnector are not exercised here
+		return null; // the fake publisher never touches it
 	}
 
 	private static String sizes(final List<List<ObjectNode>> pBatches)

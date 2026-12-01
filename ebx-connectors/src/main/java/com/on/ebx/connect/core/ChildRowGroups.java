@@ -9,8 +9,8 @@ import java.util.Map;
  * The rows of one child table, grouped by the parent they are linked to, as read once for a whole batch of parents
  * (audit C-11). A sub-object mapping used to ask EBX, inside the batch's write procedure, for every child element
  * "the row linked to this parent whose key fields equal these values": an XPath scan of the child table per element,
- * alternating with the writes of the same table, which is the pattern that forces an index refresh (CLAUDE.md
- * section 5). Here the existing rows of the batch's parents are read before the procedure and the elements are
+ * alternating with the writes of the same table, which is the pattern that forces an index refresh.
+ * Here the existing rows of the batch's parents are read before the procedure and the elements are
  * matched in memory, exactly as the XPath would: a value that is null or empty never matches (EBX stores an empty
  * string as null), the first row wins, and two rows that both match leave the answer to EBX ({@link
  * BusinessKeyIndex.Kind#AMBIGUOUS}), which knows its own order.

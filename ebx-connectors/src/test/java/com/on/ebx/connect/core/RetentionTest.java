@@ -14,7 +14,7 @@ public final class RetentionTest
 
 	public static void main(final String[] pArgs) throws Exception
 	{
-		// on by default, at 90 days (owner decision of 2026-10-06); 0 turns the whole purge off
+		// on by default, at 90 days (decision of 2026-10-06); 0 turns the whole purge off
 		final Retention.Policy unset = new Retention.Policy(new Properties());
 		check(unset.isEnabled() && unset.days == 90 && Retention.DEFAULT_DAYS == 90, "unset: the purge is on at 90 days: " + unset.describe());
 		check(unset.targets.size() == 5 && unset.provenanceDays == 0, "unset: the four tables, and not the two opt-in ones: " + unset.describe());

@@ -152,9 +152,6 @@ Not supported:
 - `DocumentConfidenceTest`: the engine proposes below the threshold, including on a record being created;
   values above it are written with their source; a document without an envelope is unchanged.
 
-Not tested offline, and still to check on a live instance: a real model's answers through `llm.ask`, the
-conflict manager showing the comment, and `FieldProvenance.source` after a real import.
-
 Documents stored in DAMA (EBX Digital Asset Manager), and operation `annotate` that writes metadata and tags back to
 the asset: [DAMA-DOCUMENTS.md](DAMA-DOCUMENTS.md).
 

@@ -85,10 +85,8 @@ public final class ConnectorsInstaller
 	 * Lazy installation from any entry point that has a session; safe to invoke repeatedly, and cheap after the
 	 * first complete run.
 	 *
-	 * <p>perf/installer-once (2026-09-27): this used to run the whole {@link #install} on EVERY call - four
-	 * procedures on the Connectors dataspace, about 85 ms, under the class lock - and every MCP tool call goes
-	 * through it ({@code ConnectorsTools.invoke}). Opening one MDM Factory project wizard made 120 such calls
-	 * (one {@code connectors_describe} per connector), about 10 s of the page's 11 s. {@link #install} is
+	 * <p>Running the whole {@link #install} on every call would cost four procedures on the Connectors dataspace
+	 * under the class lock, and every MCP tool call goes through it ({@code ConnectorsTools.invoke}). {@link #install} is
 	 * idempotent and runs at module startup, so once it has completed, a later call only needs to check that the
 	 * dataset is still there (a dataspace deleted or replaced at runtime triggers a full run again). A model
 	 * upgrade picked up without a restart (development mode) is seeded at the next module reload.
@@ -640,8 +638,7 @@ public final class ConnectorsInstaller
 	 * Category of a seeded connector: an explicit per-id value for the few seeds whose {@code type} is a
 	 * shared generic transport ({@code soap}, {@code graphql}, {@code rest}) and therefore says nothing
 	 * about what the connector is for, else {@link #defaultCategory}. Kept in code so a re-seed of the
-	 * dataset cannot drop these back to GENERIC_INTEGRATION again (that is exactly what happened on
-	 * 2026-09-12: the values had only been corrected in data).
+	 * dataset cannot drop these back to GENERIC_INTEGRATION again.
 	 */
 	static String seedCategory(final String pId, final String pType)
 	{
@@ -936,9 +933,6 @@ public final class ConnectorsInstaller
 	 * degrades to "no known provenance" until then), so deleting the handful of rows that cannot be
 	 * addressed is safe, while the rest of the audit trail is preserved. A plain forward scan is used
 	 * (not a primary-key lookup), so this works whether or not the new key has fully "taken" yet.
-	 * <p>
-	 * NOT verified against a live repository upgrade carrying pre-lot-5 rows: re-check on the first
-	 * real upgrade before relying on this in production (see docs/REFERENCE.md).
 	 */
 	static void dropIncompleteFieldProvenanceRows(final Session pSession, final Adaptation pDataset, final LoggingCategory pLog)
 	{

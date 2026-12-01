@@ -48,7 +48,7 @@ import com.on.ebx.connect.spi.Operation;
  * (else property {@code topic}), {@code key} (else property {@code key.field}, a JSON path read in
  * the document, else no key). With property {@code envelope=true} the message is
  * {@code {table, key, operation, timestamp, data}}. Optional input {@code headers}: a JSON object of
- * string to string, verified 2026-09-27 to be read as a JSON-encoded string (the inputs map this
+ * string to string, read as a JSON-encoded string (the inputs map this
  * connector receives, like every other connector, only carries strings — see {@link #publish}); each
  * entry becomes one Kafka record header, UTF-8 encoded; a non-string value is refused. Optional input
  * {@code tombstone=true}: sends a Kafka tombstone (a {@code null} value) for the resolved key instead
@@ -235,7 +235,7 @@ public final class KafkaConnector implements Connector
 	}
 
 	/**
-	 * Gartner lot B: what the next CDC batch would apply from {@code checkpoint} (empty = the beginning), without
+	 * Gap lot B: what the next CDC batch would apply from {@code checkpoint} (empty = the beginning), without
 	 * committing an offset or saving a checkpoint - the design-time view of a {@code cdc} feed.
 	 */
 	private JsonNode previewCdc(final Map<String, String> pInputs) throws ConnectorException
@@ -314,9 +314,9 @@ public final class KafkaConnector implements Connector
 	/**
 	 * Builds the record {@link #publish} sends, with no network call — the seam a unit test uses to
 	 * assert on headers, the tombstone value, and the key-resolution refusal without opening a real
-	 * {@link KafkaProducer}. Verified live 2026-09-27 against a fake broker (see
-	 * {@code KafkaPublishRecordTest}); the assumption carried over from the rest of this connector,
-	 * not independently re-verified here, is that {@code pInputs} only ever holds strings (the shape
+	 * {@link KafkaProducer} (see
+	 * {@code KafkaPublishRecordTest}); the assumption carried over from the rest of this connector
+	 * is that {@code pInputs} only ever holds strings (the shape
 	 * every {@code Connector.execute} caller passes) — a caller that needs the {@code headers} input
 	 * to carry a JSON object rather than a JSON-encoded string would have to change this method.
 	 */

@@ -388,7 +388,7 @@ Connector actif.</p>
 </tr>
 <tr>
 <td><code>ebx.connectors.role.designer</code> (ancien nom : <code>ebx.connectors.adminRole</code>)</td>
-<td>le nom du rôle concepteur (MANAGE). Depuis l'audit C-01 (tables), les droits s'appliquent à toutes les tables du dataset Connectors, que la propriété soit posée ou non : seul MANAGE (concepteurs, administrateurs) modifie les tables de configuration, RUN et READ les voient en lecture seule, une session sans droit ne voit pas les lignes (docs/OPERATIONS.md section 4, « Rights on the tables »)</td>
+<td>le nom du rôle concepteur (MANAGE). Les droits s'appliquent à toutes les tables du dataset Connectors, que la propriété soit posée ou non : seul MANAGE (concepteurs, administrateurs) modifie les tables de configuration, RUN et READ les voient en lecture seule, une session sans droit ne voit pas les lignes (docs/OPERATIONS.md section 4, « Rights on the tables »)</td>
 <td><code>ConnectorsDesigner</code></td>
 </tr>
 <tr>
@@ -849,10 +849,9 @@ Collibra, qui garde les noms de colonnes uniques dans un domaine. Les attributs 
 modifiés que s'ils diffèrent ; les relations ne sont créées que si elles manquent. Entrées et champs
 de la charge portent les mêmes noms et l'entrée l'emporte : un mapping sortant règle tout par ses
 règles (<code>./qualifiedName → name</code>, <code>./description → attributes.description</code>, <code>./asset → parent</code> avec
-un <code>lookup</code>…) et une entrée de mapping ajoute une constante. Vérifié hors ligne seulement
-(<code>CollibraConnectorTest</code>, un Collibra en mémoire construit d'après la référence publique de l'API) :
-aucune instance réelle appelée — les noms de types de relations et d'attributs du modèle
-opérationnel du client sont le premier point à vérifier avec <code>types</code>.</p>
+un <code>lookup</code>…) et une entrée de mapping ajoute une constante. <code>CollibraConnectorTest</code> l'exerce sur un
+Collibra en mémoire construit d'après la référence publique de l'API. Les noms de types de relations et
+d'attributs du modèle opérationnel du client sont le premier point à vérifier avec <code>types</code>.</p>
 <h3 id="37-le-lineage-de-chaque-flux-le-type-openlineage">3.7 Le lineage de chaque flux : le type <code>openlineage</code></h3>
 <p>Déclarer <strong>un</strong> connecteur de type <code>openlineage</code> — URL de base = le point d'entrée qui accepte des
 <code>RunEvent</code> <a href="https://openlineage.io">OpenLineage</a> (<code>http://hôte/ebx-data-catalog/rest/v1/openlineage</code>
@@ -920,10 +919,9 @@ colonne, <code>fkScope</code> = <code>cross</code> ou <code>all</code>, origine 
 quatre opérations lisent directement ces tables — le métamodèle, le comptage et, pour <code>profile</code> / <code>sample</code>,
 les enregistrements : 3 appels Data Services pour une table — au lieu de parcourir d'abord tous les
 dataspaces ; <code>schemas</code> et <code>exclude</code> s'appliquent toujours, et un nom partiel (<code>Companies</code>) revient au
-parcours. Avant, reprofiler une table lisait le métamodèle et le comptage des 213 tables de l'instance
-(environ 430 appels, 31 s). Les lectures par table d'un parcours s'exécutent en parallèle, résultats dans
+parcours. Les lectures par table d'un parcours s'exécutent en parallèle, résultats dans
 l'ordre de la sélection : <code>-Debx.connectors.ebx.catalogThreads</code> (4 par défaut, <code>1</code> = une à la fois, 16 au
-plus). Mesuré à chaud sur 639 tables : 12,7 s sur un thread, 5,4 à 7,3 s sur quatre, pas mieux sur huit.</p>
+plus).</p>
 <h3 id="39-un-cluster-kafka-dans-le-data-catalog-le-type-kafka">3.9 Un cluster Kafka dans le Data catalog : le type <code>kafka</code></h3>
 <p>Le connecteur <code>kafka</code> porte trois opérations du Data catalog, dans les documents du type <code>ebx</code>. Un topic ne
 déclare aucun schéma et n’exécute aucune requête : tout est lu dans ses <strong>derniers messages</strong>, en lecture
@@ -1908,8 +1906,7 @@ résultat de <em>Tester la connexion</em> (<code>core/ErrorCatalog</code> classe
 l'interface, du texte fixe : un secret ou une valeur d'enregistrement cités par le système distant n'y arrivent jamais).</p>
 <p>Un flux exécuté depuis l'écran est une exécution explicite, comme sur <code>POST /sync</code> : sa lineage part en un
 seul événement OpenLineage à la fin. Sans cela, chaque élément importé envoyait son propre événement et le
-catalogue les importait un par un (un profil de 58 colonnes prenait 30 s à l'écran contre 4,6 s en REST,
-le 2026-09-14).</p>
+catalogue les importait un par un.</p>
 <p>Trois paramètres d'URL facultatifs, déclarés comme paramètres d'entrée du service, le préremplissent :
 <code>mapping=&lt;id&gt;</code> (le mapping choisi), <code>inputs=&lt;nom=valeur;…&gt;</code> (entrées d'exécution d'un flux, § 5, affichées
 au-dessus du rapport) et <code>dryRun=false</code> (ouvre une fois sur <em>Exécuter pour de vrai</em> ; l'exécution demande
@@ -1917,7 +1914,7 @@ toujours un clic sur <strong>Exécuter</strong>). Le bouton <strong>Reprofiler c
 service ainsi sur son flux de profilage.</p>
 <p><strong>Comment les passer.</strong> Les routes ebx-ui (<code>/ebx-ui/ui/advanced/…</code>, <code>/ebx-ui/ui-node/…</code>) ignorent les
 paramètres de requête simples d'un service : <code>…?service=ebx-connectors@ConnectorSync&amp;serviceMode=TABLE_VIEW&amp;mapping=159</code>
-ouvre le mapping par défaut (mesuré le 2026-09-14). Deux formes marchent :</p>
+ouvre le mapping par défaut. Deux formes marchent :</p>
 <ul>
 <li>une URL de composant web, qu'EBX redirige :
   <code>/ebx/?branch=&lt;dataspace&gt;&amp;instance=&lt;dataset&gt;&amp;xpath=&lt;chemin de table&gt;&amp;service=ebx-connectors@ConnectorSync&amp;mapping=123&amp;inputs=tables%3DSALES.ORDERS&amp;dryRun=false</code> ;</li>
@@ -2062,8 +2059,8 @@ docs/REALTIME-MASTERING.md.</p>
 configuration REST externe pointant sur <code>http://localhost:8080/ebx-connectors/rest/v1</code> avec un compte
 technique (mot de passe saisi dans l'interface).</p>
 <h3 id="127-outils-mcp-agents">12.7 Outils MCP (agents)</h3>
-<p>Le module expose ses fonctions en <strong>outils MCP</strong> (Model Context Protocol), pour qu'un agent comme
-Claude Code découvre les connecteurs, lance des enrichissements, tranche des conflits ou déplace une
+<p>Le module expose ses fonctions en <strong>outils MCP</strong> (Model Context Protocol), pour qu'un agent d'IA
+découvre les connecteurs, lance des enrichissements, tranche des conflits ou déplace une
 configuration. Les 23 outils : <code>connectors_help</code>, <code>connectors_list</code>, <code>connectors_describe</code>,
 <code>connectors_call</code>, <code>connectors_mappings_list</code>, <code>connectors_mapping_get</code>, <code>connectors_mapping_upsert</code>, <code>connectors_mapping_delete</code>, <code>connectors_enrich</code>,
 <code>connectors_sync</code>, <code>connectors_replay</code>, <code>connectors_run_get</code>, <code>connectors_outbound_states</code>,
@@ -2080,8 +2077,8 @@ sortants racines comme un produit entier, un commit atomique pour chaque table c
   API que les serveurs workflow et data-access intégrés) et servi par EBX à
   <code>/ebx-assistant/mcp/v1/ebx-connectors</code>, avec l'activation et les permissions de l'administration MCP.
   L'appel se fait par réflexion : sur un EBX plus ancien, le runtime est simplement absent, et le log
-  du noyau le dit. Dans les builds de développement 6.3 vus jusqu'ici, EBX n'accepte que les modules
-  core et add-on ; le log dit alors « EBX declined the MCP server registration » et le point d'entrée
+  du noyau le dit. Quand EBX n'accepte que les modules core et add-on, le log dit
+  « EBX declined the MCP server registration » et le point d'entrée
   ci-dessous prend le relais.</li>
 <li><strong>Le point d'entrée du module</strong>, <code>POST /ebx-connectors/rest/mcp</code> : MCP sur streamable HTTP (JSON-RPC
   2.0, réponses JSON, sans server-sent events ; GET et DELETE répondent 405 avec <code>Allow: POST,OPTIONS</code>, ce qui fait

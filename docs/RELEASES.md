@@ -27,13 +27,13 @@ release(s) brought to the packaged notes` in the kernel log); it rewrites nothin
 
 Do not infer releases from commit messages or deployment directories. The repository
 has annotated tags since `v1.0.0` (2026-10-06). The manifest's formal entries start at
-1.4.0: `v1.4.0`, `v1.4.1` and `v1.4.2`, all three tagged on 2026-11-12, then 1.5.0, whose entry was
-written on 2026-11-23 before its tag (the first step of "To cut a formal release" below). The tags
+1.4.0: `v1.4.0`, `v1.4.1` and `v1.4.2`, all three tagged on 2026-11-12, then 1.5.0 (2026-11-23) and
+1.5.1 (2026-12-01), whose entries were written before their tags (the first step of "To cut a formal release" below). The tags
 `v1.0.0` to `v1.3.1` have no entry in the manifest, and the `kind="development"` entries
 stay development increments: six of the seven were written in September, when the
 repository had no tag.
 
-## Versions, packages and the check after install (audit C-08, C-09)
+## Versions, packages and the check after install
 
 Three scripts under `ebx-connectors/tools/` carry the release mechanics. None of them creates or pushes a tag.
 
@@ -62,7 +62,7 @@ Three scripts under `ebx-connectors/tools/` carry the release mechanics. None of
   (and `EBX_AUTH_NOROLE`) in the environment only. See `ebx-connectors/docs/OPERATIONS.md` section 2.4.
 - **`schema_diff.py`** compares two `Connectors.xsd` (files or git refs) and lists what would empty or drop data.
 
-**To cut a formal release** (the owner's steps): add the `kind="formal"` entry to the release-notes manifest and
+**To cut a formal release**: add the `kind="formal"` entry to the release-notes manifest and
 commit it; create the annotated tag `v<version>` on that commit; run `ebx-connectors/tools/package.sh` from a clean
 checkout of the tag (the version is then exactly the tag, and the notes run from the previous tag); install it where
 asked, run `smoke.sh` with `EXPECT_VERSION=<version>`, and keep the zip and its checksum with the deployment record.

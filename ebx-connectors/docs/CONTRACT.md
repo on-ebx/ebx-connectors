@@ -2,8 +2,7 @@
 
 `ebx-connectors.sibling` **1.2.0** (1.0.0 in wave 11; 1.1.0 in wave 12 adds `llm.chat` and caps every answer size at the
 connection's own `maxTokens`; 1.2.0 in wave 13 adds `run.get` and `run.stop`, to follow and stop a run that `flows.run` started with `async`) — what another module of the same ON EBX JVM (the MDM Factory, the data catalog) calls
-instead of reading the Connectors tables by path, decrypting a connector's key or writing mapping rows as data
-(audit F-26 of the Factory, D-18 of the catalog). The reference (every parameter, every answer field, the internals) is
+instead of reading the Connectors tables by path, decrypting a connector's key or writing mapping rows as data. The reference (every parameter, every answer field, the internals) is
 [REFERENCE.md §4.5.4](REFERENCE.md#454-in-jvm-contract-for-sibling-modules-incontract); the operator's side is in
 [OPERATIONS.md](OPERATIONS.md) (properties `ebx.connectors.contract`, `ebx.connectors.llm.default`, the setting "Default
 language-model connector").

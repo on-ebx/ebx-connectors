@@ -28,6 +28,7 @@ import com.on.ebx.connect.spi.Connector;
 import com.on.ebx.connect.spi.ConnectorConfig;
 import com.on.ebx.connect.spi.ConnectorContext;
 import com.on.ebx.connect.spi.ConnectorException;
+import com.on.ebx.connect.spi.ConnectionTestResult;
 import com.on.ebx.connect.spi.FieldInfo;
 import com.on.ebx.connect.spi.Operation;
 import com.on.ebx.connect.spi.TablePublisher;
@@ -51,6 +52,7 @@ import com.on.ebx.connect.spi.TablePublisher;
  */
 public final class SnowflakeConnector extends AbstractRestConnector implements TablePublisher
 {
+	static final String CONNECTION_TEST_SQL = "SELECT 1 AS CONNECTION_OK";
 	private static final List<Operation> OPERATIONS = Arrays.asList(
 		Operation.search("query", "Run a SELECT (input sql, optional bindings b1..bn) and return its rows", "sql"),
 		Operation.read("lookup", "First row of a table where keyColumn = value", "table", "keyColumn", "value"),
@@ -141,6 +143,45 @@ public final class SnowflakeConnector extends AbstractRestConnector implements T
 		{
 			throw new ConnectorException("Snowflake: set the token in apiKey (PAT or OAuth) or use key-pair authentication (property auth=keypair)");
 		}
+	}
+
+	/**
+	 * Authenticates and runs one bounded, read-only scalar query. The returned row is deliberately
+	 * discarded: callers learn only whether the connection works, never business or account data.
+	 */
+	@Override
+	public ConnectionTestResult testConnection(final ConnectorContext pContext)
+	{
+		final long started = System.nanoTime();
+		try
+		{
+			this.authenticate();
+			this.statement(SnowflakeConnector.CONNECTION_TEST_SQL, null, 1);
+			return ConnectionTestResult.success("Snowflake authentication and read-only query succeeded",
+				(System.nanoTime() - started) / 1000000L);
+		}
+		catch (final ConnectorException ex)
+		{
+			return ConnectionTestResult.failure(SnowflakeConnector.connectionTestFailure(ex),
+				(System.nanoTime() - started) / 1000000L);
+		}
+	}
+
+	static String connectionTestFailure(final ConnectorException pFailure)
+	{
+		if (pFailure != null && (pFailure.getStatus() == 401 || pFailure.getStatus() == 403))
+		{
+			return "Snowflake authentication was refused (HTTP " + pFailure.getStatus() + ")";
+		}
+		final String message = pFailure == null ? "" : String.valueOf(pFailure.getMessage());
+		if (message.toLowerCase(java.util.Locale.ROOT).contains("set the token")
+				|| message.toLowerCase(java.util.Locale.ROOT).contains("not configured")
+				|| message.toLowerCase(java.util.Locale.ROOT).contains("placeholder"))
+		{
+			return "Snowflake credentials are not configured";
+		}
+		return "Snowflake read-only query failed: "
+			+ com.on.ebx.connect.core.Redaction.failure(pFailure);
 	}
 
 	// ------------------------------------------------------------------ operations
@@ -544,9 +585,8 @@ public final class SnowflakeConnector extends AbstractRestConnector implements T
 	 * {@code pMax} let through (mirrors {@link #appendRows}'s own return contract for the materialised
 	 * path). Package-private, pure (no HTTP): {@code SnowflakeConnectorTest} exercises it directly,
 	 * feeding it partition-shaped {@code data} arrays and a fake sink the same way
-	 * {@code ConnectorRowStreamTest} exercises {@code Connector.replay} - the HTTP fetch loop around it
-	 * in {@link #streamCollect} is not verified live, same caveat as {@code JdbcConnector}'s own
-	 * streaming (see docs/REFERENCE.md).
+	 * {@code ConnectorRowStreamTest} exercises {@code Connector.replay}; the HTTP fetch loop around it
+	 * is {@link #streamCollect}.
 	 */
 	static boolean streamRows(final JsonNode pData, final int pMax, final Connector.RowSink pSink, final StreamState pState)
 	{

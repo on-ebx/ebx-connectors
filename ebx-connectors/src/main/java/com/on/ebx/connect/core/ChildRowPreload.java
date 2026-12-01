@@ -22,7 +22,7 @@ import com.orchestranetworks.service.Session;
  * that {@link MappingEngine#applyChildren} matches each child element in memory instead of asking EBX for it inside
  * the procedure. Without it every element is one XPath scan of the child table (the key and link fields are not
  * indexed), taken in a procedure that writes the same table: the pattern that forces an index refresh at every
- * lookup (CLAUDE.md sections 5 and 15). Here a segment costs one read of the child table per 200 parents.
+ * lookup. Here a segment costs one read of the child table per 200 parents.
  * <p>
  * Only what can be answered exactly is answered, and for anything else {@link #child} says null and the mapping
  * is applied as it always was:

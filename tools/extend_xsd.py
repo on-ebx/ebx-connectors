@@ -5,13 +5,12 @@ The file is DMA-generated and hand-maintained (triggers, widgets, replication, c
 rather than regenerating it, this script inserts new XML at four anchors and leaves every
 existing byte alone. Idempotent: refuses to run twice on the same file (marker comment).
 
-    python3 extend_xsd.py            # patches the deployed XSD (backup: Companies.xsd.bak-20260904)
-    python3 extend_xsd.py --check    # only prints what would be inserted, touches nothing
+    COMPANIES_XSD=<deployed Companies.xsd> python3 extend_xsd.py            # patches it (backup: Companies.xsd.bak-20260904)
+    COMPANIES_XSD=<deployed Companies.xsd> python3 extend_xsd.py --check    # only prints what would be inserted
 """
 import re, sys, os
 
-XSD = os.environ.get("COMPANIES_XSD", os.path.join(os.environ.get("EBX_WORKSPACE", "."),
-       "ebx-ps-fasttrack-web/src/main/webapp/WEB-INF/ebx/schemas/Companies.xsd"))
+XSD = os.environ.get("COMPANIES_XSD", "")  # the deployed Companies.xsd, read by the __main__ block only
 MARKER = "<!--Companies rev 2 (2026-09-04): legal information, contact, lifecycle, governance, identifiers, addresses, bank accounts, contacts, relationships, NACE, ELF and RA code lists.-->"
 
 XS = {'string': 'xs:string', 'decimal': 'xs:decimal', 'int': 'xs:int', 'date': 'xs:date',
@@ -418,6 +417,9 @@ def patch(src):
 
 
 if __name__ == '__main__':
+    if not XSD:
+        sys.exit("COMPANIES_XSD: set it to the path of the deployed Companies.xsd "
+                 "(<workspace>/ebx-ps-fasttrack-web/src/main/webapp/WEB-INF/ebx/schemas/Companies.xsd)")
     src = open(XSD, encoding='utf-8').read()
     out = patch(src)
     if '--check' in sys.argv:

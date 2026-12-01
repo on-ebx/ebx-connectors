@@ -70,7 +70,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * are unaffected); (2) an adaptive, one-time fallback: when a call WITH tools answers HTTP 400 and the error
  * body names both {@code reasoning_effort} and {@code none}, the same request is resent once with
  * {@code "reasoning_effort": "none"}, and that value is kept for every later turn of this client (one client
- * = one conversation). Seen live 2026-09-26 on gpt-6-luna: "Function tools with reasoning_effort are not
+ * = one conversation). For example, gpt-6-luna answers: "Function tools with reasoning_effort are not
  * supported for gpt-6-luna in /v1/chat/completions. To use function tools, use /v1/responses or set
  * reasoning_effort to 'none'." - the model's own default effort is not {@code none}, so a request that says
  * nothing is refused as soon as it offers tools. No other HTTP 400 is ever retried.

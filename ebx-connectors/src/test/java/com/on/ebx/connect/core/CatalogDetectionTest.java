@@ -83,7 +83,7 @@ public final class CatalogDetectionTest
 		check(fix.size() == 1 && fix.get(0).contains("Source SNOW_DEMO (now 'snowflake://old')"), "a Source of the connector with another namespace: " + fix);
 		check(CatalogDetection.advice(verified, 1, Arrays.asList("CatalogOpenLineage"), none, "SNOW", "snowflake://acme", new String[] { "SNOW_DEMO", "SNOW" },
 			Collections.singletonList(new String[] { "SNOW_DEMO", "snowflake://acme" })).isEmpty(), "everything in place: no advice");
-		// seen live on 2026-09-15: the namespace is held by OL_SNOWFLAKE_..., created by the catalog, while SNOW_DEMO names the connector
+		// the namespace is held by OL_SNOWFLAKE_..., created by the catalog, while SNOW_DEMO names the connector
 		final List<String> twice = CatalogDetection.advice(verified, 1, Arrays.asList("CatalogOpenLineage"), none, "Snowflake", "snowflake://ACCOUNT.snowflakecomputing.com",
 			new String[] { "OL_SNOWFLAKE_ACCOUNT", null }, Collections.singletonList(new String[] { "SNOW_DEMO", "snowflake://acme.eu-west-1/ANALYTICS" }));
 		check(twice.size() == 1 && twice.get(0).contains("lists this system twice") && twice.get(0).contains("Source SNOW_DEMO (now 'snowflake://acme.eu-west-1/ANALYTICS')")

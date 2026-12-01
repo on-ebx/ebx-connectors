@@ -220,7 +220,7 @@ Des propriétés JVM, posées par l'infrastructure et donc hors de portée de l'
 | `ebx.connectors.egress.requireAllowList` | `true` : tant que `ebx.connectors.allowedHosts` n'est pas posée, tout appel sortant est refusé avec un message qui nomme les deux propriétés, au lieu que tout soit permis. **Réglage de production** | absent : une liste absente autorise tout |
 | `ebx.connectors.egress.blockPrivate` | **actif par défaut** (`false` le désactive) : un hôte qui est, ou dont le nom se résout en, une adresse de bouclage ou privée (127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, `::1`, `fc00::/7`), ou qui ne se résout pas, est refusé, sauts de redirection compris, sauf si `ebx.connectors.egress.privateExceptions` le liste (`localhost:9092`, `192.168.1.5`, `10.1.0.0/16` ou `file:<chemin>` ; elle n'active pas la liste d'hôtes) ou si une entrée **exacte** de la liste d'hôtes le nomme | actif |
 | `ebx.connectors.egress.privateExceptions` | les cibles privées qui restent permises : pour un serveur de démo local `localhost:9092,localhost:9095,localhost:9082,localhost:8080,localhost:11434` (et les formes `127.0.0.1:` si les connexions utilisent l'adresse) | absent |
-| `ebx.connectors.role.designer` (ancien nom : `ebx.connectors.adminRole`) | le nom du rôle concepteur (MANAGE). Depuis l'audit C-01 (tables), les droits s'appliquent à toutes les tables du dataset Connectors, que la propriété soit posée ou non : seul MANAGE (concepteurs, administrateurs) modifie les tables de configuration, RUN et READ les voient en lecture seule, une session sans droit ne voit pas les lignes (docs/OPERATIONS.md section 4, « Rights on the tables ») | `ConnectorsDesigner` |
+| `ebx.connectors.role.designer` (ancien nom : `ebx.connectors.adminRole`) | le nom du rôle concepteur (MANAGE). Les droits s'appliquent à toutes les tables du dataset Connectors, que la propriété soit posée ou non : seul MANAGE (concepteurs, administrateurs) modifie les tables de configuration, RUN et READ les voient en lecture seule, une session sans droit ne voit pas les lignes (docs/OPERATIONS.md section 4, « Rights on the tables ») | `ConnectorsDesigner` |
 | `ebx.connectors.log.retentionDays` | **Activée par défaut, 90 jours.** Les lignes du journal, les conflits tranchés, les exécutions terminées (les lignes `ExecutionRun` lues par `connectors_run_get`) et les rapports de publication de plus de N jours sont supprimés par une tâche de fond du module, une fois par heure, 500 lignes par transaction. Un conflit ouvert et une exécution en cours ne sont jamais supprimés ; la provenance des champs et les états sortants ne sont purgés que sur demande (`.outboundStateDays`, `.provenanceDays` : seulement les états des enregistrements supprimés et la provenance des enregistrements qui n'existent plus). Une exécution dont les lignes sont purgées ne peut plus être rejouée ni reprise. Chaque table peut avoir sa propre durée, ou `0` pour être gardée indéfiniment : `ebx.connectors.retention.syncLogDays`, `.conflictDays`, `.executionRunDays`, `.publicationDays` | 90 (`0` : rien n'est jamais supprimé) |
 | `ebx.connectors.log.storeChanges` | `false` garde les valeurs et les documents sortants hors du journal (données personnelles) ; message et statut restent | `true` |
 | `ebx.connectors.nodeId` | nom de ce nœud EBX dans le bail d'un import en cours ; donnez-en un à chaque JVM qui partage un dépôt (deux JVM sur une même machine comprises). Un nœud qui démarre interrompt les exécutions laissées RUNNING par sa vie précédente et celles dont le bail est échu, jamais une exécution qu'un autre nœud détient encore | le nom de la machine |
@@ -544,10 +544,9 @@ Collibra, qui garde les noms de colonnes uniques dans un domaine. Les attributs 
 modifiés que s'ils diffèrent ; les relations ne sont créées que si elles manquent. Entrées et champs
 de la charge portent les mêmes noms et l'entrée l'emporte : un mapping sortant règle tout par ses
 règles (`./qualifiedName → name`, `./description → attributes.description`, `./asset → parent` avec
-un `lookup`…) et une entrée de mapping ajoute une constante. Vérifié hors ligne seulement
-(`CollibraConnectorTest`, un Collibra en mémoire construit d'après la référence publique de l'API) :
-aucune instance réelle appelée — les noms de types de relations et d'attributs du modèle
-opérationnel du client sont le premier point à vérifier avec `types`.
+un `lookup`…) et une entrée de mapping ajoute une constante. `CollibraConnectorTest` l'exerce sur un
+Collibra en mémoire construit d'après la référence publique de l'API. Les noms de types de relations et
+d'attributs du modèle opérationnel du client sont le premier point à vérifier avec `types`.
 
 ### 3.7 Le lineage de chaque flux : le type `openlineage`
 
@@ -622,10 +621,9 @@ colonne, `fkScope` = `cross` ou `all`, origine `PLATFORM`). Lecture seule.
 quatre opérations lisent directement ces tables — le métamodèle, le comptage et, pour `profile` / `sample`,
 les enregistrements : 3 appels Data Services pour une table — au lieu de parcourir d'abord tous les
 dataspaces ; `schemas` et `exclude` s'appliquent toujours, et un nom partiel (`Companies`) revient au
-parcours. Avant, reprofiler une table lisait le métamodèle et le comptage des 213 tables de l'instance
-(environ 430 appels, 31 s). Les lectures par table d'un parcours s'exécutent en parallèle, résultats dans
+parcours. Les lectures par table d'un parcours s'exécutent en parallèle, résultats dans
 l'ordre de la sélection : `-Debx.connectors.ebx.catalogThreads` (4 par défaut, `1` = une à la fois, 16 au
-plus). Mesuré à chaud sur 639 tables : 12,7 s sur un thread, 5,4 à 7,3 s sur quatre, pas mieux sur huit.
+plus).
 
 ### 3.9 Un cluster Kafka dans le Data catalog : le type `kafka`
 
@@ -1333,8 +1331,7 @@ l'interface, du texte fixe : un secret ou une valeur d'enregistrement cités par
 
 Un flux exécuté depuis l'écran est une exécution explicite, comme sur `POST /sync` : sa lineage part en un
 seul événement OpenLineage à la fin. Sans cela, chaque élément importé envoyait son propre événement et le
-catalogue les importait un par un (un profil de 58 colonnes prenait 30 s à l'écran contre 4,6 s en REST,
-le 2026-09-14).
+catalogue les importait un par un.
 
 Trois paramètres d'URL facultatifs, déclarés comme paramètres d'entrée du service, le préremplissent :
 `mapping=<id>` (le mapping choisi), `inputs=<nom=valeur;…>` (entrées d'exécution d'un flux, § 5, affichées
@@ -1344,7 +1341,7 @@ service ainsi sur son flux de profilage.
 
 **Comment les passer.** Les routes ebx-ui (`/ebx-ui/ui/advanced/…`, `/ebx-ui/ui-node/…`) ignorent les
 paramètres de requête simples d'un service : `…?service=ebx-connectors@ConnectorSync&serviceMode=TABLE_VIEW&mapping=159`
-ouvre le mapping par défaut (mesuré le 2026-09-14). Deux formes marchent :
+ouvre le mapping par défaut. Deux formes marchent :
 
 - une URL de composant web, qu'EBX redirige :
   `/ebx/?branch=<dataspace>&instance=<dataset>&xpath=<chemin de table>&service=ebx-connectors@ConnectorSync&mapping=123&inputs=tables%3DSALES.ORDERS&dryRun=false` ;
@@ -1512,8 +1509,8 @@ technique (mot de passe saisi dans l'interface).
 
 ### 12.7 Outils MCP (agents)
 
-Le module expose ses fonctions en **outils MCP** (Model Context Protocol), pour qu'un agent comme
-Claude Code découvre les connecteurs, lance des enrichissements, tranche des conflits ou déplace une
+Le module expose ses fonctions en **outils MCP** (Model Context Protocol), pour qu'un agent d'IA
+découvre les connecteurs, lance des enrichissements, tranche des conflits ou déplace une
 configuration. Les 23 outils : `connectors_help`, `connectors_list`, `connectors_describe`,
 `connectors_call`, `connectors_mappings_list`, `connectors_mapping_get`, `connectors_mapping_upsert`, `connectors_mapping_delete`, `connectors_enrich`,
 `connectors_sync`, `connectors_replay`, `connectors_run_get`, `connectors_outbound_states`,
@@ -1531,8 +1528,8 @@ Deux accès, actifs par défaut (`-Debx.connectors.mcp=native|endpoint|both|none
   API que les serveurs workflow et data-access intégrés) et servi par EBX à
   `/ebx-assistant/mcp/v1/ebx-connectors`, avec l'activation et les permissions de l'administration MCP.
   L'appel se fait par réflexion : sur un EBX plus ancien, le runtime est simplement absent, et le log
-  du noyau le dit. Dans les builds de développement 6.3 vus jusqu'ici, EBX n'accepte que les modules
-  core et add-on ; le log dit alors « EBX declined the MCP server registration » et le point d'entrée
+  du noyau le dit. Quand EBX n'accepte que les modules core et add-on, le log dit
+  « EBX declined the MCP server registration » et le point d'entrée
   ci-dessous prend le relais.
 - **Le point d'entrée du module**, `POST /ebx-connectors/rest/mcp` : MCP sur streamable HTTP (JSON-RPC
   2.0, réponses JSON, sans server-sent events ; GET et DELETE répondent 405 avec `Allow: POST,OPTIONS`, ce qui fait

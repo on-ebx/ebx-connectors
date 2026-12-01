@@ -114,7 +114,7 @@ public final class ConnectorsStatus
 		final ObjectNode retention = pOut.putObject("retention");
 		retention.put("enabled", Retention.enabled());
 		retention.put("days", Retention.days());
-		// the purge is on unless -Debx.connectors.log.retentionDays=0 (owner decision of 2026-10-06): said as such
+		// the purge is on unless -Debx.connectors.log.retentionDays=0 (decision of 2026-10-06): said as such
 		retention.put("onByDefault", Retention.onByDefault());
 		pOut.putObject("secrets").put("clearValuesAllowed", Secrets.clearSecretsAllowed());
 	}

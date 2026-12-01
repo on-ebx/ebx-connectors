@@ -16,7 +16,7 @@ Installation is idempotent. A missing perspective is created whole (`perspective
 An existing one is completed: a section is matched on its en-US label, an action on its service key and
 parameters (dataspace, dataset, table or workflow view), and only what is missing is added
 (`perspective_add_items`, placed after its previous sibling). Nothing is deleted, moved or relabelled:
-items added by hand stay. Not covered, as in ebx-perspective-admin: per-profile permissions
+items added by hand stay. Not handled, as in ebx-perspective-admin: per-profile permissions
 (Administration > DataConnector > Actions > Permissions) and the default item.
 
 The menu expects the Connectors dataset in the Connectors dataspace (the module's default) and the icons
