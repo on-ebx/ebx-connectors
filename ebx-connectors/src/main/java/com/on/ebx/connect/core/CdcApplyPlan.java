@@ -12,7 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * Pure rules of applying a Debezium change batch to an EBX table (Gartner lot B): which rows a feed
+ * Pure rules of applying a Debezium change batch to an EBX table (gap lot B): which rows a feed
  * mapping upserts, which records are deleted or flagged, and how several events of one source key inside
  * one batch collapse to the last one. No EBX type: tested offline ({@code CdcApplyPlanTest}).
  * <p>

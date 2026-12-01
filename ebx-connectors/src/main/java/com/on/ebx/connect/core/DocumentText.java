@@ -11,7 +11,7 @@ import com.on.ebx.connect.codecs.DocxDocumentCodecProvider;
 import com.on.ebx.connect.spi.ConnectorException;
 
 /**
- * The text of one unstructured document, page by page (document feed, Gartner lot A): PDF through
+ * The text of one unstructured document, page by page (document feed, gap lot A): PDF through
  * {@link PdfText}, DOCX through the module's bounded {@link DocxDocumentCodecProvider} (a DOCX has no
  * page numbers: its text is one page), plain text, Markdown, CSV and HTML (tags dropped) as one page.
  * Pure: no file, no network; the caller hands the bytes.

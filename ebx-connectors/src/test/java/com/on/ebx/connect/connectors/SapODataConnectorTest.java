@@ -11,7 +11,7 @@ import com.on.ebx.connect.spi.ConnectorException;
 import com.on.ebx.connect.test.MockSaasHttpServer;
 
 /**
- * Gartner lot C, mocked HTTP: SAP OData v2 paging through {@code __next} / {@code $skiptoken}, v4
+ * Gap lot C, mocked HTTP: SAP OData v2 paging through {@code __next} / {@code $skiptoken}, v4
  * {@code @odata.nextLink}, the CSRF fetch with session cookies, and one fresh token after a 403
  * "CSRF token validation failed" - never a second retry.
  */

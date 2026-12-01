@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * Real-time mastering (docs/REALTIME-MASTERING.md): Match and Merge around one CDC batch. With {@code matching=afterApply}
  * the table's matching trigger is paused while the batch is written (the add-on would otherwise match inside every
- * sub-batch commit, the bulk-load defect of 6.3.0-rc2..rc4), resumed, then ONE matching process per chunk of the keys
+ * sub-batch commit), resumed, then ONE matching process per chunk of the keys
  * the batch created or updated is run and waited for. The checkpoint may move only when {@link Outcome#isDone()}.
  * <p>
  * No EBX type here: the add-on is reached through {@link Engine} ({@link MameGoldenRecords} in the module, a fake in

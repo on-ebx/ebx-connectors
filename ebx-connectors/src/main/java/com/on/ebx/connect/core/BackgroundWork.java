@@ -261,8 +261,8 @@ public final class BackgroundWork
 				thread.setDaemon(true);
 				// C2-13: a thread keeps the context class loader of whoever creates it, and a pool creates threads from the
 				// submitting thread, which may belong to another module (a trigger fired by its write, a workflow step). A
-				// module reloaded later would leave this one's threads loading classes through a stopped loader (CLAUDE.md
-				// section 10, the workflow engine's pools). The loader of this module is the only one that is right.
+				// module reloaded later would leave this one's threads loading classes through a stopped loader (as for
+				// the workflow engine's pools). The loader of this module is the only one that is right.
 				thread.setContextClassLoader(BackgroundWork.class.getClassLoader());
 				return thread;
 			}

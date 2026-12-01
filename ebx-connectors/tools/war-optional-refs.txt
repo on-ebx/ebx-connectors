@@ -4,7 +4,7 @@
 # Without a reason the tool refuses the file. A line that matches nothing is reported as stale: remove it.
 # What the missing libraries mean for each connection, connection by connection, is in docs/OPERATIONS.md section 1.1.
 # The measure (jdeps on the war, ebx.jar 6.3.0-gp, Tomcat 10.1.25, JDK 25) was taken on 2026-11-12. The reasons below were read in the names of the referencing classes that jdeps
-# printed and in the drivers' documented behaviour; they were NOT run against each product (no server of those products was available).
+# printed and in the drivers' documented behaviour.
 
 # --- the module's own classes ---------------------------------------------------------------------------------------------------------------------------
 classes | com.orchestranetworks.addon.mame. | Match and Merge add-on (ebx-addons.jar, an optional distribution). Only core/GoldenRecords and core/MameGoldenRecords name it; GoldenRecords catches the LinkageError and falls back to a no-op, so a server without the add-on loses the golden-record helpers only

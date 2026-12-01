@@ -6,7 +6,7 @@
 
 Compares tables, fields, field types and primary keys. EBX applies an added table or field by itself at the next start;
 it resets a table whose primary key changed to empty, and treats a renamed or retyped field as a deletion plus a
-creation (onHelp, references/datamodel_evolutions.html, 6.3 RC). Exit 0: nothing in the report is data-affecting.
+creation (onHelp, references/datamodel_evolutions.html). Exit 0: nothing in the report is data-affecting.
 Exit 1: at least one primary-key change, removed table or field, or type change: export the data first (docs/UPGRADE-ROLLBACK.md).
 Only declared names, types and primary keys are read; facets, constraints and extensions are not compared.
 """

@@ -9,7 +9,7 @@ import com.orchestranetworks.schema.SchemaNode;
 import com.orchestranetworks.service.ValueContextForUpdate;
 
 /**
- * Gartner lot A, offline: the mapping engine reads a document's confidence envelope - a value below the
+ * Gap lot A, offline: the mapping engine reads a document's confidence envelope - a value below the
  * threshold is a proposal (conflict with a comment), never staged; a value at or above it is written with
  * its source kept for FieldProvenance; a document without envelope behaves exactly as before.
  */

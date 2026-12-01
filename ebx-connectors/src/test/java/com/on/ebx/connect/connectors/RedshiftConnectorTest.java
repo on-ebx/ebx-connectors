@@ -12,7 +12,7 @@ import com.on.ebx.connect.spi.ConnectorDependency;
 import com.on.ebx.connect.spi.ConnectorDescriptor;
 import com.on.ebx.connect.spi.ConnectorOperationDescriptor;
 
-/** Account-free contract coverage for the Amazon Redshift JDBC profile (Gartner lot C). */
+/** Account-free contract coverage for the Amazon Redshift JDBC profile (gap lot C). */
 public final class RedshiftConnectorTest
 {
 	private RedshiftConnectorTest() { }

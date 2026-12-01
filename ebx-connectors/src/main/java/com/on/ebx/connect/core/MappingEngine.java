@@ -33,9 +33,9 @@ public final class MappingEngine
 	{
 		private final Map<String, String> byPath = new LinkedHashMap<String, String>();
 		private final Map<String, MappingRule.Policy> policies = new LinkedHashMap<String, MappingRule.Policy>();
-		/** Gartner lot A: targets whose value is below the document's confidence threshold, with the steward comment. */
+		/** Gap lot A: targets whose value is below the document's confidence threshold, with the steward comment. */
 		private final Map<String, String> proposals = new LinkedHashMap<String, String>();
-		/** Gartner lot A: provenance text (document, page, snippet) of a target, kept in FieldProvenance.source. */
+		/** Gap lot A: provenance text (document, page, snippet) of a target, kept in FieldProvenance.source. */
 		private final Map<String, String> sources = new LinkedHashMap<String, String>();
 		private final List<String> errors = new ArrayList<String>();
 		private TrustOracle oracle;
@@ -102,7 +102,7 @@ public final class MappingEngine
 		{
 			pContext.setDocumentRoot(root);
 		}
-		// Gartner lot A: a document carrying a confidence envelope (ConfidenceEnvelope) proposes what is below its threshold
+		// Gap lot A: a document carrying a confidence envelope (ConfidenceEnvelope) proposes what is below its threshold
 		final ConfidenceEnvelope envelope = ConfidenceEnvelope.of(root);
 		for (final MappingRule rule : pMapping.getRules())
 		{
@@ -167,7 +167,7 @@ public final class MappingEngine
 				final String proposal = pValues.proposals.get(entry.getKey());
 				if (proposal != null)
 				{
-					// Gartner lot A: below the confidence threshold - a proposal for a steward, never a write
+					// Gap lot A: below the confidence threshold - a proposal for a steward, never a write
 					final Object current = pExisting == null ? null : pExisting.get(targetPath);
 					currentXs = current == null ? null : node.formatToXsString(current);
 					if (java.util.Objects.equals(entry.getValue(), currentXs))

@@ -12,7 +12,7 @@ import java.util.regex.Matcher;
  * {@code and}, nothing else (audit C-10). It is what lets a feed whose key is not the table's primary key - the
  * pattern the module recommends, {@code ./sourceId='${customerId}'} on an auto-increment table - find its records
  * in an in-memory index built by one read of the table ({@link BusinessKeyIndex}), instead of one XPath scan per row
- * (CLAUDE.md section 5: the only index of an EBX 6.3 table is its primary key, every other predicate scans).
+ * (the only index of an EBX 6.3 table is its primary key, every other predicate scans).
  * <p>
  * Pure string decision, parsed conservatively: a clause of any other shape (a function, a literal, another operator,
  * a path below the record, text around the placeholder) makes the whole template unrecognized, and the feed keeps

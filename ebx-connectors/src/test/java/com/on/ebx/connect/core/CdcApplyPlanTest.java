@@ -14,7 +14,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.on.ebx.connect.connectors.KafkaCdcExecution;
 
 /**
- * Gartner lot B, offline: Debezium events to EBX actions (upsert, delete, flag, ignore), per-key collapse
+ * Gap lot B, offline: Debezium events to EBX actions (upsert, delete, flag, ignore), per-key collapse
  * inside a batch, and an end-to-end replay on an in-memory table proving the apply is idempotent and the
  * run resumable - a crash after a partial apply keeps the checkpoint and the replay converges.
  */

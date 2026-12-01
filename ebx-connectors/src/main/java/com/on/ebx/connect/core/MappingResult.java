@@ -18,7 +18,7 @@ public final class MappingResult
 			this(pPath, pOldValue, pNewValue, null);
 		}
 
-		/** Gartner lot A: {@code pSource} = where the value was read (document, page, snippet), kept in FieldProvenance.source. */
+		/** Gap lot A: {@code pSource} = where the value was read (document, page, snippet), kept in FieldProvenance.source. */
 		public Change(final String pPath, final String pOldValue, final String pNewValue, final String pSource)
 		{
 			this.path = pPath;
@@ -67,7 +67,7 @@ public final class MappingResult
 		public final String proposedValue;
 		public final String currentConnector;
 		public final int currentTrust;
-		/** Gartner lot A: why this is a proposal (confidence, document, page, snippet); null for a trust conflict. */
+		/** Gap lot A: why this is a proposal (confidence, document, page, snippet); null for a trust conflict. */
 		public final String comment;
 
 		public Conflict(final String pPath, final String pCurrentValue, final String pProposedValue, final String pCurrentConnector, final int pCurrentTrust)

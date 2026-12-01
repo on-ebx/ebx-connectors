@@ -14,7 +14,7 @@ import com.on.ebx.connect.ebx.rest.ConnectorsResource;
 /**
  * The postures the status route reports follow the JVM properties they stand for, the pool figures add up,
  * and the answer carries nothing but counts and on/off values. The repository half of the answer (dataset,
- * model, running runs) needs an EBX repository and is not exercised here.
+ * model, running runs) needs an EBX repository.
  */
 public final class ConnectorsStatusTest
 {

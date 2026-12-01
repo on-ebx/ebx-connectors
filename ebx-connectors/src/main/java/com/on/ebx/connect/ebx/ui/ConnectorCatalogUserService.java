@@ -148,10 +148,9 @@ public final class ConnectorCatalogUserService implements UserService<TableViewE
 			// record form via the table's own recordForm (ConnectorForm) -- no service/tableView
 			// parameter here. Tried twice and both were wrong: a "tableView"-named saved view
 			// (a PersistedTableViewDefinition this module never creates) makes the platform answer
-			// "The view [X] was not found" (found live 2026-09-11); a "service" query parameter naming ConnectorCatalog on the
+			// "The view [X] was not found"; a "service" query parameter naming ConnectorCatalog on the
 			// SAME url as workspaceDisplay=record:... makes the service win outright, so the link
-			// just re-shows the catalog list instead of opening the record (found live the same
-			// day, right after "fixing" the first bug). Contextual Close-return to the catalog is a
+			// just re-shows the catalog list instead of opening the record. Contextual Close-return to the catalog is a
 			// SEPARATE, already-working mechanism (sessionStorage + postMessage interception in
 			// ConnectorForm's embedded script, see ConnectorCatalogReturnContractTest) -- it doesn't
 			// need any hint on this URL at all.
@@ -229,7 +228,7 @@ public final class ConnectorCatalogUserService implements UserService<TableViewE
 		// "New connection": the standard creation form of the Connector table (rendered by ConnectorForm), on
 		// the same ebx-ui route as the cards so the perspective rewrite below keeps it inside the perspective;
 		// target="_top" for the same iframe reason as the advanced link. Same shape as the "create a
-		// mapping" button of ConnectorForm (?service=@creation on the table's ebx-ui route, seen working live).
+		// mapping" button of ConnectorForm (?service=@creation on the table's ebx-ui route).
 		pWriter.add("<a class=\"ftcc-create\" href=\"").add(escape(appendQuery(nativeView, "service=@creation"))).add("\" target=\"_top\" data-return-url=\"")
 			.add(escape(catalogView)).add("\">+ ")
 			.add(escape(message("catalog.create"))).add("</a>");
@@ -282,8 +281,8 @@ public final class ConnectorCatalogUserService implements UserService<TableViewE
 		// This catalog (and the record links it generates) render on a hardcoded ui/advanced/data/
 		// base -- EBX's generic, perspective-agnostic data browser, not the perspective the user
 		// actually came from. No Java API exposes "which perspective is this UserService running
-		// under" (found live 2026-09-11 -- there is no such concept in the perspective/menuItem
-		// model, see [[ebx-perspective-automation-plan]]), so this is detected client-side instead:
+		// under" (there is no such concept in the perspective/menuItem
+		// model), so this is detected client-side instead:
 		// ui/custom/<perspectiveKey>/data/... is a real, equally-valid base that keeps the record
 		// (and the "back to catalog" link) inside whatever perspective's own navigation shell the
 		// catalog itself was opened from -- confirmed live, both for workspaceDisplay=record:...

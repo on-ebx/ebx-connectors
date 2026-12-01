@@ -12,7 +12,7 @@ public final class ConnectorsInstallerPricingTest
 {
 	public static void main(final String[] args)
 	{
-		// Confident, publicly documented values (see the CLAUDE.md-style rationale in the PR): open
+		// Confident, publicly documented values: open
 		// registries and utilities are FREE, a couple of well-known small-free-tier/commercial-use
 		// nuances are FREEMIUM, and the named commercial data providers are PAID.
 		expect("FREE", ConnectorsInstaller.defaultPricing("gleif"));

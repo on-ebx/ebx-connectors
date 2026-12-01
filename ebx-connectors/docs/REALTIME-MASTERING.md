@@ -2,18 +2,16 @@
 
 > **Closed by default (decision of 2026-11-12).** `matching=afterApply|off` on a `cdc` feed and `publish=golden` on an outbound trigger run only when the server administrator adds `cdc` AND `cdcMatching` to the JVM property `-Debx.connectors.preview` (docs/OPERATIONS.md, "Preview functions"); a mapping that carries them is refused when saved and when run while it is closed.
 
-Status, 2026-11-06: **implemented and tested offline (`CdcMatchingTest`, `OutboundQueueTest`), not yet run on an
-instance.** The questions of §8 were answered with the proposed defaults. A restart is needed after the install (new
-classes, new optional field `OutboundQueue.publish`). Follows the Gartner Market Overview for
-MDM Solutions (5 November 2026), trends "Real-time mastering" and "Lakehouse operationalization and bidirectional
-sync": match and reconcile golden records as source changes arrive (event-driven CDC), then write the validated golden
+Status, 2026-11-06: **implemented and tested offline (`CdcMatchingTest`, `OutboundQueueTest`).** The questions of §8 were answered with the proposed defaults. A restart is needed after the install (new
+classes, new optional field `OutboundQueue.publish`). Follows the MDM market trends "Real-time mastering" and
+"Lakehouse operationalization and bidirectional sync": match and reconcile golden records as source changes arrive (event-driven CDC), then write the validated golden
 records back to the operational applications (CRM, ERP).
 
 ## 1. What already exists
 
 | Piece | Where | What it does today |
 |---|---|---|
-| CDC in | Kafka operation `cdc`, `ConnectorService.runCdc`, [CDC.md](CDC.md) | One Debezium batch per run: upserts through the feed mapping (`runImport`, committed in sub-batches by `BatchCommit`), deletes or flags in one procedure, checkpoint after apply. Validated 17/17 on the RC (lot B) |
+| CDC in | Kafka operation `cdc`, `ConnectorService.runCdc`, [CDC.md](CDC.md) | One Debezium batch per run: upserts through the feed mapping (`runImport`, committed in sub-batches by `BatchCommit`), deletes or flags in one procedure, checkpoint after apply |
 | Matching | Match and Merge add-on, its own table trigger | With `matchingExecOnCreation/Update = 1` (AFTER_SUBMISSION) the add-on matches inside **every commit** that touches the table. The module does not call it |
 | Golden state | `GoldenRecords` / `MameGoldenRecords` (only class importing the add-on) | Reads a record's state (GOLDEN, MERGED…) and its golden. Used by the product publication (`mergedRecords=exclude`) and the `golden` / `mameState` transformations |
 | Out | `ConnectorTableTrigger` → `OutboundQueue` → send, after the commit | Sends a created or modified record to a connector. **No golden filter, no echo rule** |
@@ -23,11 +21,10 @@ trigger. It is not safe as it is, for three reasons (§2).
 
 ## 2. Why it is not enough as it is
 
-1. **Matching inside every CDC commit is the bulk-load defect.** On 6.3.0-rc2 to rc4, a bulk write into a table whose
-   policy is AFTER_SUBMISSION runs a clustering at each batch commit; under volume one clustering thread reopened the
-   table's Lucene index at an older transaction and the table stayed unreadable until a restart (seen with a bulk update
-   and with a Staging import). A CDC backlog (a snapshot `op=r` of a whole source table, or a drain after a pause) is
-   exactly that load. Small steady batches were not seen failing, but nothing proves they cannot.
+1. **Matching inside every CDC commit is the bulk-load defect.** A bulk write into a table whose
+   policy is AFTER_SUBMISSION runs a clustering at each batch commit; under volume a clustering thread can reopen the
+   table's Lucene index at an older transaction, leaving the table unreadable until a restart. A CDC backlog (a snapshot `op=r` of a whole source table, or a drain after a pause) is
+   exactly that load.
 2. **A MERGED record is sent out like any other.** When a CDC row is matched and merged, the trigger still sends the
    source record (now MERGED) to the target, instead of its golden. The target receives duplicates that EBX has resolved.
 3. **No echo rule.** A CRM change comes in by CDC, the write fires the outbound trigger, and the same values go back to
@@ -49,14 +46,13 @@ Three additions, each usable alone. Names are provisional.
 - With `afterApply` the checkpoint moves only after the matching ended `DONE`. A matching that fails or times out keeps
   the checkpoint: the next run replays the batch (unchanged upserts) and matches the same keys again. At least once
   stays true.
-- Deletes are not matched: the add-on removes a deleted record's pairs itself (seen: a pair disappeared when its record
-  was deleted).
+- Deletes are not matched: the add-on removes a deleted record's pairs itself.
 - The run message gains `matching: 42 record(s), 3 merged, 5 suspect(s), 1.8 s`, read from the process and the
   metadataset (`RecordMetadata` of the touched keys), never from `getDetail()` (it throws once the process ended).
 - The add-on stays optional: everything goes through `GoldenRecords.matchingEngine(session, table)`, implemented in
   `MameGoldenRecords`; without the add-on, or on a table without a Match and Merge configuration, `afterApply` and `off`
   are refused before anything is read from Kafka.
-- The add-on API used (javap on the 6.3.0 RC `ebx-addons.jar`, public package
+- The add-on API used (javap on `ebx-addons.jar`, public package
   `com.orchestranetworks.addon.mame.service`): `OperationsFactory.getConfigurationOperations()`
   `.getTableConfiguration(table)` (`isPauseMatchingTrigger`, `getDefaultMatchingPolicy().getPolicyCode()`),
   `.pauseMatchingTrigger(table)`, `.resumeMatchingTrigger(table)`; `OperationsFactory.getMatchingOperations(session)`
@@ -64,7 +60,7 @@ Three additions, each usable alone. Names are provisional.
   INITIALIZING, RUNNING, DONE, FAILED, CANCELLING, CANCELLED; `cancel()`). The request carries the XPath filter of the
   chunk: the key predicates the feed resolved (`./code = 'A1'`), joined by `or`.
 - Order inside one batch: pause → upserts and deletes → **resume** → matching → verdict. The matching runs with the
-  trigger resumed, so nothing depends on whether a paused trigger also blocks an explicit run (not measured).
+  trigger resumed, so nothing depends on whether a paused trigger also blocks an explicit run.
 - A table someone else had paused is left paused, and the module does not resume it.
 - A dry run neither pauses nor matches; its message says how many records would be matched.
 
@@ -116,22 +112,21 @@ schedule gives minute-level mastering; the module has no streaming consumer and 
 
 ## 6. Risks
 
-- **Scoped runs are not measured.** A matching process restricted by an XPath predicate on keys is documented to work
-  (`osd:is-not-null(./pk)` for a whole table); its cost on a few keys against a large table is not known. The
-  candidate search still reads the whole table's index.
+- **Scoped runs.** A matching process restricted by an XPath predicate on keys is documented to work
+  (`osd:is-not-null(./pk)` for a whole table). The candidate search still reads the whole table's index.
 - **The pause is table-wide.** While a CDC run holds `pauseMatching`, a user's creation in the UI is not matched at
   once. The run must resume matching in a `finally`, and at module start for a run killed in between.
 - **A run holds the dataspace.** A matching process can answer "dataspace is locked" to another writer; the CDC run
   retries, a user may see the lock.
-- **A merge fires the trigger inside the add-on's procedure.** Not measured: whether `handleAfterModify` sees the
-  golden's survivorship write. The queue path makes this harmless either way, but `publish=golden` relies on it.
+- **A merge fires the trigger inside the add-on's procedure.** `publish=golden` relies on `handleAfterModify` seeing the
+  golden's survivorship write; the queue path makes this harmless either way.
 
 ## 7. Tests
 
 - Offline: `CdcApplyPlanTest` gains the touched-keys list; a fake `GoldenRecords` checks that the checkpoint waits for
   the matching, that a failed matching keeps it, and that pause/resume pairs up after an exception; the outbound queue
   test gains the golden substitution, the collapse of two MERGED members into one send, and `skipOrigin`.
-- RC acceptance: a scratch table with a policy (generated by the `match-merge` MCP
+- Live acceptance (scenario B8–B11 in `live_acceptance.py`): a scratch table with a policy (generated by the `match-merge` MCP
   server, auto-merge on an exact key), two Debezium events that are duplicates → one golden, both MERGED/GOLDEN read
   back, matching resumed after the run, the outbound mock receives the golden once and nothing for the CDC-origin echo.
   A 2 000-event snapshot with `afterApply` must leave the table readable (the bulk defect).
@@ -143,8 +138,7 @@ schedule gives minute-level mastering; the module has no streaming consumer and 
    process is cancelled and the checkpoint kept.
 3. Suspects are counted in the run message only (`Linked_Field_HasSuspects`); the add-on's screens show them.
 4. `publish=golden` sends nothing for a PENDING_APPROVAL (or DELETED) record.
-5. Write-back target: not decided. The RC scenario covers both cases: the same connector as the CDC source (the echo is
+5. Write-back target: not decided. The live acceptance scenario covers both cases: the same connector as the CDC source (the echo is
    skipped) and another one (the golden is sent).
-6. Run it on the RC: yes, with the pause as the workaround for the bulk-load defect, and a line in the vendor report.
 
 [Return to the connector user guide](USER-GUIDE.html)

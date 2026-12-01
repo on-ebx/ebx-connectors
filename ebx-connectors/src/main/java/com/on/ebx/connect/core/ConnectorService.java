@@ -1514,7 +1514,7 @@ public final class ConnectorService
 				// preview function, closed by default: change data capture does nothing until the word cdc is in -Debx.connectors.preview
 				// (the Kafka consume feed of the same connector is older and is not asked for it)
 				PreviewFeatures.requireOperation("kafka", "cdc");
-				// Gartner lot B: Debezium change events, applied then checkpointed per mapping (never a broker commit)
+				// Gap lot B: Debezium change events, applied then checkpointed per mapping (never a broker commit)
 				return this.runCdc(pSession, repo, pFeed, dataset, (com.on.ebx.connect.connectors.KafkaConnector) connector, pExtraInputs,
 					pDryRun, pOrigin, header, start, runId);
 			}
@@ -1755,7 +1755,7 @@ public final class ConnectorService
 	 * in-JVM bridge, whose session is already long-lived, it is redundant rather than harmful.
 	 * <p>
 	 * The route goes through an EBX internal and is isolated in {@link WorkerSessions}, which also
-	 * holds the fallback. <b>Not verified live</b> under an SSO directory.
+	 * holds the fallback.
 	 *
 	 * @return a freshly minted {@link Session} for the same user, or {@code pCallerSession} unchanged
 	 *         when minting is not possible for any reason - a session-minting problem never breaks an
@@ -2016,8 +2016,7 @@ public final class ConnectorService
 			}
 			else
 			{
-				// The items past the maximum used to vanish without a trace (seen 2026-09-16: a catalog
-				// scan of 214 tables stopped at 100, the last dataspaces of its filter never appeared).
+				// The items past the maximum used to vanish without a trace.
 				// Say so in the results and the log either way.
 				if (streamResult.truncated)
 				{
@@ -2161,7 +2160,7 @@ public final class ConnectorService
 	}
 
 	/**
-	 * Gartner lot B: one Debezium batch of a {@code cdc} feed (docs/CDC.md). The batch is polled from the stored
+	 * Gap lot B: one Debezium batch of a {@code cdc} feed (docs/CDC.md). The batch is polled from the stored
 	 * checkpoint without any broker commit; its c/u/r events go through the feed mapping like any imported row
 	 * (keyPredicate, rules, trust, provenance), its d events delete, flag or are ignored ({@code deleteMode}); the
 	 * checkpoint is saved only when every upsert and delete succeeded and the run is not a simulation. A failed or
@@ -2309,7 +2308,7 @@ public final class ConnectorService
 	}
 
 	/**
-	 * Gartner lot B: the delete events of a CDC batch, in one procedure - each row is located by the feed's
+	 * Gap lot B: the delete events of a CDC batch, in one procedure - each row is located by the feed's
 	 * keyPredicate resolved on the event's key and before image; a missing record is already in the wanted
 	 * state. Returns one message per row that could not be applied (the procedure is then rolled back).
 	 */

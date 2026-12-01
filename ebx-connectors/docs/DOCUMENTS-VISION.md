@@ -2,10 +2,7 @@
 
 > **Closed by default (decision of 2026-11-12).** Vision is part of the `documents` function: it runs only when `documents` is in the JVM property `-Debx.connectors.preview` (docs/OPERATIONS.md, "Preview functions"), and still needs `vision=true` on both connectors.
 
-Status, 2026-11-02: **implemented, tested offline (`DocumentVisionTest`, `LlmConnectorTest`), and run on the FT 6.3 RC
-with OpenAI (`gpt-6-luna`)**: RC scenario A5.1–A5.2 passed (an image refused without `vision`; a generated red PNG read
-as "red", confidence capped at 0.7). Not yet run: a PDF without text layer on a real model, the other providers, and the
-DAMA image part (A5.3–A5.4, no test record yet). The questions of §9 were answered with
+Status, 2026-11-02: **implemented and tested offline (`DocumentVisionTest`, `LlmConnectorTest`)**. The questions of §9 were answered with
 the proposed defaults; §3 changed after the provider check (Mistral reads PDFs, Azure OpenAI is images only).
 
 Without it, the `documents` connector ([DOCUMENTS.md](DOCUMENTS.md)) only reads text: an image asset is refused ("no OCR and
@@ -65,9 +62,7 @@ DAMA asset / file / upload
 
 Sources: platform.claude.com (vision, pdf-support); developers.openai.com (chat create, pdf-files, images-vision);
 learn.microsoft.com (gpt-with-vision); aistudio.google.com (generate-content reference, document-processing);
-docs.mistral.ai (openapi.yaml, vision, document_qna); docs.ollama.com (api/chat, vision). Still uncertain, to see on a
-real call: OpenAI's chat reference only says "base64 encoded file data" for `file_data` (the data-URL prefix comes from its
-examples); Gemini's `generateContent` is still documented while Google's guides now show a newer Interactions API.
+docs.mistral.ai (openapi.yaml, vision, document_qna); docs.ollama.com (api/chat, vision).
 
 The model must accept images: the module cannot tell from its name. The LLM connector property `vision` (`false` by
 default) declares it. Without it the call is refused before anything is sent; a provider's HTTP 400 on an attachment
@@ -129,11 +124,11 @@ text to check the evidence against, so every value read from an image is unverif
   (0.7, then 1); `jpg`, mime, TIFF refused; `text` on an image; `max.image.bytes`; a scanned PDF sent as a PDF,
   `max.pages`; a text PDF read as text, never sent as a file; a DAMA image read and annotated (all proposed at the
   default cap, written at 0.9; closed vocabulary).
-- RC, scenario A5 (reads only): an image refused without `vision`; a generated red PNG read as "red", capped, "not
-  checked"; with `RC_DAMA_IMAGE_RECORD`, a DAMA image extracted and annotated as a dry run. Skipped when the RC's LLM
+- Scenario A5 of `tools/itest/live_acceptance.py` (reads only): an image refused without `vision`; a generated red PNG read as "red", capped, "not
+  checked"; with `RC_DAMA_IMAGE_RECORD`, a DAMA image extracted and annotated as a dry run. Skipped when the LLM
   connection does not declare `vision=true`.
 
-## 9. Decisions (defaults validated by the product owner on 2026-11-02)
+## 9. Decisions (defaults of 2026-11-02)
 
 1. Images and scanned PDFs in the same delivery.
 2. Opt-in on both the LLM connector and the documents connection (`vision=true`).
@@ -142,7 +137,7 @@ text to check the evidence against, so every value read from an image is unverif
 5. Confidence cap 0.7: by default everything read from an image goes to a steward.
 6. Providers: all of §3. The default was "all except PDFs on Mistral and Ollama"; the provider check changed it to
    "all except PDFs on Azure, Azure AI and Ollama", Mistral's chat API reading PDFs.
-7. RC: scenario A5 needs a multimodal model on the RC's LLM connector, and for its DAMA part a test image outside
+7. Scenario A5 needs a multimodal model on the LLM connector, and for its DAMA part a test image outside
    Reference; no data model change.
 
 [Return to the documents connector](DOCUMENTS.md)

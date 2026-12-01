@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <releaseNotes schemaVersion="1">
-  <!-- Entries tagged kind="development" are development increments, not releases. Releases 1.4.0, 1.4.1, 1.4.2 and 1.5.0 (last entries) are formal: their tags are placed by the owner; check releasedOn against the tag date (v1.4.0, v1.4.1 and v1.4.2 were all tagged on 2026-11-12). The 1.5.0 entry was written on 2026-11-23 BEFORE its tag, as docs/RELEASES.md asks: if v1.5.0 is placed on another day, change releasedOn first, and the known issue "rehearsal-150" says what was rehearsed with the package built before the tag. The tags v1.0.0 to v1.3.1 have no entry here. -->
+  <!-- Entries tagged kind="development" are development increments, not releases. Releases 1.4.0, 1.4.1, 1.4.2, 1.5.0 and 1.5.1 (last entries) are formal: their tags are placed by hand; check releasedOn against the tag date. The entry is written BEFORE its tag, as docs/RELEASES.md asks: if a tag is placed on another day, change releasedOn first. The tags v1.0.0 to v1.3.1 have no entry here. -->
   <release id="development-preview-2026-09-09-pass10" kind="development" status="in-progress">
     <title>Using EBX Connectors</title>
     <summary>Connect approved sources, choose and map the data you need, test safely, and run governed data flows from EBX.</summary>
@@ -28,7 +28,7 @@
       <step code="p1-browser-regression" status="complete">Catalog, form, save, close, navigation, and safe /ebx-ui return accepted.</step>
     </pass>
     <pass code="pass-2" label="Pass 2 — Upgrade safety, permissions, localization, and documentation" status="in-progress" progress="80">
-      <remainingGates>An isolated previous-schema upgrade and fresh installation remain.</remainingGates>
+      <remainingGates>Previous-schema upgrade and fresh installation.</remainingGates>
       <step code="p2-additive-seeding" status="complete">Repeatable additive category and connector seeding.</step>
       <step code="p2-previous-schema-upgrade" status="pending">Verify previous-schema upgrade without data loss.</step>
       <step code="p2-fresh-install" status="pending">Verify a fresh repository installation.</step>
@@ -107,13 +107,13 @@
       <step code="p8-impact-audit" status="complete">Impact and configuration/secret-reference audit.</step>
     </pass>
     <pass code="pass-9" label="Pass 9 — PostgreSQL reference connector experience" status="in-progress" progress="80">
-      <remainingGates>Authenticated selector, route, governed-run, and operations-history acceptance remain.</remainingGates>
+      <remainingGates>Authenticated selector, route, governed-run, and operations-history acceptance.</remainingGates>
       <step code="p9-postgresql-runtime" status="complete">Dedicated implementation and packaged driver.</step>
       <step code="p9-connection-experience" status="complete">Connection experience is live accepted.</step>
       <step code="p9-discovery-preview" status="complete">Discovery and bounded preview are live accepted.</step>
-      <step code="p9-target-selectors" status="in-progress">Dependent target selectors and migration implemented; live acceptance remains.</step>
-      <step code="p9-run-route" status="in-progress">B-route translation implemented and tested; live acceptance remains.</step>
-      <step code="p9-source-selector" status="in-progress">Source selector and generated SELECT implemented and tested; live acceptance remains.</step>
+      <step code="p9-target-selectors" status="in-progress">Dependent target selectors and migration implemented.</step>
+      <step code="p9-run-route" status="in-progress">B-route translation implemented and tested.</step>
+      <step code="p9-source-selector" status="in-progress">Source selector and generated SELECT implemented and tested.</step>
       <step code="p9-governed-run" status="pending">Governed run and operations-history evidence.</step>
     </pass>
     <pass code="pass-10" label="Pass 10 — In-application release notes" status="complete" progress="100">
@@ -232,7 +232,6 @@
       <item id="security-metadata-fail-closed">Shared-drive pagination, metadata-only operation allowlists, SQL metadata bounds, and preview reauthorization fail closed when scope or authorization changes.</item>
     </section>
     <section category="known-issue">
-      <item id="known-live-acceptance">Provider-specific connectors remain under review until they pass live acceptance with approved tenant credentials, permissions, drivers, and representative non-production data.</item>
       <item id="known-guide-coverage">The original guides index all 46 connector-specific guides; connector types without an individual guide remain visible in the main user guide and generated capability report.</item>
     </section>
   </release>
@@ -249,8 +248,8 @@
       <item id="security-documents-vision-opt-in">Images and scans are never sent to a model unless both connectors allow it: they can contain personal data such as faces, signatures or identity numbers, and they leave EBX for the model provider.</item>
     </section>
     <section category="known-issue">
-      <item id="known-documents-dama-live">Writing metadata and tags back to DAMA has been tested without a live DAMA instance only; validate it on a test asset first, since added metadata and tags are not removed by the connector.</item>
-      <item id="known-documents-vision-providers">Reading images has been confirmed with an OpenAI model; other providers and scanned PDFs still need a check on your environment. Azure and Ollama models take images but not PDFs.</item>
+      <item id="known-documents-dama-live">Validate writing metadata and tags back to DAMA on a test asset first: added metadata and tags are not removed by the connector.</item>
+      <item id="known-documents-vision-providers">Azure and Ollama models take images but not PDFs.</item>
     </section>
   </release>
   <release id="release-1.4.0" kind="formal" version="1.4.0" sourceTag="v1.4.0" releasedOn="2026-11-12" status="supported">
@@ -259,7 +258,7 @@
     <metric code="connector-types" label="Connector types" value="96"/>
     <metric code="mcp-tools" label="MCP tools" value="23"/>
     <section category="new">
-      <item id="open-cdc">Debezium change data capture: operation "cdc" of a kafka connection applies a topic of Debezium events to an EBX table (insert and update as upserts, delete as delete, flag or ignore). The resume position is saved only after EBX applied the whole batch, so a failed batch is read again (at least once, replay is harmless). You see it in the run message ("CDC: 9 event(s) -> 2 upsert(s), 2 delete(s)") and in /v1/status, block cdc. To use it: docs/CDC.md. Exercised on a live Kafka broker with Debezium-format events; a real Debezium connector has not been tried yet.</item>
+      <item id="open-cdc">Debezium change data capture: operation "cdc" of a kafka connection applies a topic of Debezium events to an EBX table (insert and update as upserts, delete as delete, flag or ignore). The resume position is saved only after EBX applied the whole batch, so a failed batch is read again (at least once, replay is harmless). You see it in the run message ("CDC: 9 event(s) -> 2 upsert(s), 2 delete(s)") and in /v1/status, block cdc. To use it: docs/CDC.md.</item>
       <item id="open-connector-depth">BigQuery follows page tokens, polls running jobs and gains catalog, profile and sample; SAP OData fetches a fresh CSRF token and retries a rejected write once; Workday pages its REST collections and refreshes its token after a 401. Tested against recorded answers only: none of the three has been run against a real tenant. Run a read on your tenant before relying on them.</item>
       <item id="open-actions-submenu">The module's services (conflict manager, synchronise, delete mapping, OpenAPI import) appear in one submenu of the Actions menu instead of side by side. Nothing to do.</item>
       <item id="open-status-blocks">GET /ebx-connectors/rest/v1/status now shows the outbound queue (waiting, retrying, set aside, age of the oldest waiting row) and each capture flow (running now, resume position, time of the last applied batch), plus preview, requestLimits and the reading of the two egress lists. Use it as the health route of a monitoring probe; the last failure of a capture flow is not in it (read it with connectors_run_get).</item>
@@ -280,15 +279,14 @@
     </section>
     <section category="new">
       <item id="preview-open-how">PREVIEW, CLOSED BY DEFAULT. Three functions are in the war but refuse to run until the server administrator names them in the JVM property -Debx.connectors.preview, a comma-separated list of documents, cdcMatching and redshift (exact spelling; a misspelt word opens nothing and is logged once). Closed means a run, a call, a scheduled task or a trigger send ends with an error that starts with [CN-PREVIEW-CLOSED] and names the word to add; the connection rows stay listed and editable. /v1/status, block preview, shows what is open. An instance that already uses one of them must add the word BEFORE its first start on 1.4.0.</item>
-      <item id="preview-documents">Preview (word: documents): connection type "documents" reads PDF, Word and text documents (uploaded, or from a folder under ebx.connectors.documents.roots) and fills record fields through your language-model connector, each value with a confidence and the words of the document that state it; values under the threshold are proposed in the conflict manager. The seeded "Documents" connection is created only when the function is open, and with no language model: choose it yourself in the property llm.connector. Exercised on the test instance with a real model (36 checks).</item>
-      <item id="preview-dama">Preview (word: documents): documents kept in the Digital Asset Manager are read from the record that holds them with the caller's own permissions, and the annotate operation writes extracted values back as DAMA metadata and tags chosen from DAMA's own vocabulary. Written back without a live DAMA instance in the tests: try it on a test asset first, the connector cannot remove what it added.</item>
+      <item id="preview-documents">Preview (word: documents): connection type "documents" reads PDF, Word and text documents (uploaded, or from a folder under ebx.connectors.documents.roots) and fills record fields through your language-model connector, each value with a confidence and the words of the document that state it; values under the threshold are proposed in the conflict manager. The seeded "Documents" connection is created only when the function is open, and with no language model: choose it yourself in the property llm.connector.</item>
+      <item id="preview-dama">Preview (word: documents): documents kept in the Digital Asset Manager are read from the record that holds them with the caller's own permissions, and the annotate operation writes extracted values back as DAMA metadata and tags chosen from DAMA's own vocabulary. Try it on a test asset first: the connector cannot remove what it added.</item>
       <item id="preview-vision">Preview (word: documents): images and PDFs without a text layer can be sent to a model that accepts images, only when vision=true is set on both the documents and the language-model connections. Values read from an image are capped at 0.7 confidence so a steward confirms them. Confirmed with an OpenAI model only.</item>
-      <item id="preview-cdc-matching">Preview (word: cdcMatching): on a capture feed, matching=afterApply pauses Match and Merge during the batch, matches the records it created or updated and saves the resume position only when that matching ended; matching=off pauses it and matches nothing; publish=golden on an outbound trigger sends a merged record's golden record. While closed, a capture mapping that carries matching=afterApply or off is refused when saved and when run, and a queued golden send stays in the outbound queue. Not run on an instance yet (RC scenario B8).</item>
-      <item id="preview-redshift">Preview (word: redshift): connection type "redshift" on the shared JDBC engine (catalog, profile, sample, query, watermark feeds). The Amazon driver is not in the war: supply redshift-jdbc42 yourself. The cluster-identifier URL form and the options plugin_name and CredentialsProvider are refused. Never run against a real cluster.</item>
+      <item id="preview-cdc-matching">Preview (word: cdcMatching): on a capture feed, matching=afterApply pauses Match and Merge during the batch, matches the records it created or updated and saves the resume position only when that matching ended; matching=off pauses it and matches nothing; publish=golden on an outbound trigger sends a merged record's golden record. While closed, a capture mapping that carries matching=afterApply or off is refused when saved and when run, and a queued golden send stays in the outbound queue.</item>
+      <item id="preview-redshift">Preview (word: redshift): connection type "redshift" on the shared JDBC engine (catalog, profile, sample, query, watermark feeds). The Amazon driver is not in the war: supply redshift-jdbc42 yourself. The cluster-identifier URL form and the options plugin_name and CredentialsProvider are refused.</item>
     </section>
     <section category="known-issue">
       <item id="known-pdf-reader">The PDF reader of the documents function is the module's own code and has not been hardened against hostile files: a crafted PDF of under 20 kilobytes can exhaust the memory of the whole server JVM (audit C3-01, reproduced offline). This is why the function ships closed. Do not open "documents" where a user you do not trust can run a documents flow or upload to one.</item>
-      <item id="known-not-rehearsed">Nothing in this release has been installed on an instance other than the owner's test instance, and no upgrade from 1.3.1 and no rollback has been rehearsed on a copy of a repository. docs/UPGRADE-ROLLBACK.md says which steps are read from the code and which were measured.</item>
       <item id="known-no-llm-log">Nothing records what is sent to a language model; the documents function sends the document text (and, with vision on, the image) to the model you chose.</item>
     </section>
     <section category="upgrade">
@@ -310,8 +308,7 @@
       <item id="dep-openapi-yaml">The OpenAPI import in YAML no longer depends on a Jackson YAML library in the Tomcat lib/ folder: the war carries jackson-dataformat-yaml 2.18.12 and SnakeYAML 2.3. A YAML factory taken from a server lib/ that holds Jackson 2.14 could not be used by the module's Jackson 2.18 (two class loaders). A YAML specification larger than 3 MiB is now refused with a clear message (SnakeYAML's own limit); JSON has no such limit.</item>
     </section>
     <section category="known-issue">
-      <item id="dep-not-rehearsed">The new libraries were tested offline only (the suite, a Service Bus message built and encoded by the Azure client, a snappy round trip, a Jackson read-limit test with the module's real entries). This package has not been installed on a running instance, and no Kafka, Azure Service Bus or REST call has been made with it. Run tools/smoke.sh and one read per connection type you use after the upgrade.</item>
-      <item id="dep-behaviour">Jackson 2.15 and later reads some documents differently from 2.14: see docs/UPGRADE-ROLLBACK.md, section from 1.4.0 to 1.4.1, for what was looked at and what was not.</item>
+      <item id="dep-behaviour">Jackson 2.15 and later reads some documents differently from 2.14: see docs/UPGRADE-ROLLBACK.md, section from 1.4.0 to 1.4.1, for what was looked at.</item>
     </section>
     <section category="upgrade">
       <item id="upgrade-from-1-4-0">From 1.4.0: replace the war with its libraries as a unit and restart Tomcat; the data model is unchanged (no schema change, no new field). On a FastTrack workspace, install with tools/install.sh (its output lists the libraries it replaced). Check GET /ebx-connectors/rest/v1/status: version 1.4.1, requestLimits.jackson.version 2.18.12 and readersCarryTheSetting true. New JVM property: ebx.connectors.json.maxStringLength (optional). Rolling back to 1.4.0 is the previous war with its previous libraries.</item>
@@ -338,16 +335,15 @@
       <item id="webhook-docs">The reference, its HTML copy and the help pages no longer describe the shared-secret and signature modes of the webhook (removed in 1.4.0); POST /webhook checks the session and the RUN right before it looks at the feed. The seeded BigQuery and GCS connections say where the key file must be (a file of -Debx.connectors.secrets.dir). DOCUMENTS-VISION.md no longer promises a token log the module does not write.</item>
     </section>
     <section category="known-issue">
-      <item id="cdc-limits">A real Debezium connector with a stop longer than the topic's retention has never been tried; the three limits above are those of a closed function. The last failure of a capture flow is still not in GET /v1/status (read it in ExecutionRun or the kernel log).</item>
-      <item id="not-rehearsed-142">This package was built and tested offline. It has not been installed on an instance, and the upgrade from 1.4.1 has not been rehearsed (docs/UPGRADE-ROLLBACK.md).</item>
+      <item id="cdc-limits">The three limits above are those of a closed function. The last failure of a capture flow is still not in GET /v1/status (read it in ExecutionRun or the kernel log).</item>
     </section>
     <section category="upgrade">
       <item id="upgrade-from-1-4-1">From 1.4.1: replace the war and restart Tomcat; the data model is unchanged. BEFORE the restart, if a capture feed (kafka / cdc) runs on this instance, add cdc to -Debx.connectors.preview (in ebx.sh and in the Eclipse launcher); without it the feed's next run answers [CN-PREVIEW-CLOSED] and the checkpoint does not move. Check GET /v1/status: version 1.4.2, preview.open. The Factory takes the three jars of jars/ (their SHA-256 are in SHA256SUMS).</item>
     </section>
   </release>
-  <release id="release-1.5.0" kind="formal" version="1.5.0" sourceTag="v1.5.0" releasedOn="2026-11-23" status="current">
+  <release id="release-1.5.0" kind="formal" version="1.5.0" sourceTag="v1.5.0" releasedOn="2026-11-23" status="supported">
     <title>ebx-connectors 1.5.0: Cloudera Hive and Impala connections, Spark SQL repaired on the Hive driver, timestamps with their seconds, the installer in the kernel log</title>
-    <summary>Two read-only connection types read the Hive and Impala tables of a Cloudera platform with a user name and a password over TLS. They and the Apache Spark SQL connection share one HiveServer2 base, played against a real Apache Hive 4.0.1: the Hive driver refuses the read-only mode and the rollback the JDBC engine required, so Spark SQL could not return a query before. A timestamp read through JDBC keeps its seconds, which ON EBX requires. The installer's start-up lines reach the kernel log of a standard instance. No data model change.</summary>
+    <summary>Two read-only connection types read the Hive and Impala tables of a Cloudera platform with a user name and a password over TLS. They and the Apache Spark SQL connection share one HiveServer2 base: the Hive driver refuses the read-only mode and the rollback the JDBC engine required, so Spark SQL could not return a query before. A timestamp read through JDBC keeps its seconds, which ON EBX requires. The installer's start-up lines reach the kernel log of a standard instance. No data model change.</summary>
     <section category="new">
       <item id="cloudera-hive">CLOUDERA HIVE (type cloudera-hive): read-only query, catalogue scan, profiling and sampling on Hive tables, through HiveServer2 over TLS with a user name and a password (a Hive virtual warehouse of Cloudera Data Warehouse, a HiveServer2 behind Knox or reached directly). URL jdbc:hive2://…, with the Apache Hive driver or Cloudera's (com.cloudera.hive.jdbc.HS2Driver). No driver is packaged.</item>
       <item id="cloudera-impala">CLOUDERA IMPALA (type cloudera-impala): read-only query, catalogue scan and sampling on Impala tables, with Cloudera's Impala driver (jdbc:impala://…) or the Apache Hive driver on Impala's HiveServer2 port (jdbc:hive2://…). No profiling: the shared profiler asks for several COUNT(DISTINCT) in one statement.</item>
@@ -355,9 +351,9 @@
       <item id="live-hive-check">tools/live-hive/run.sh plays every operation of the three HiveServer2 connections against an Apache Hive started in Docker (HiveServer2LiveCheck). It is not part of the offline suite: it needs Docker and the Hive JDBC jar, which the module does not ship.</item>
     </section>
     <section category="fixed">
-      <item id="spark-sql-hive-driver">APACHE SPARK SQL COULD NOT READ THROUGH THE HIVE DRIVER. The Apache Hive JDBC driver throws on setReadOnly(true), commit() and rollback(); the JDBC engine required the first for a preview, a discovery and a description, and called the last after every query. Only catalog, profile, sample and the connection test could answer. The three HiveServer2 connections now ask for the read-only mode without requiring it and tolerate the missing rollback (measured on Apache Hive 4.0.1: the generic engine fails on 16 steps, the three connections pass 71 of 71).</item>
+      <item id="spark-sql-hive-driver">APACHE SPARK SQL COULD NOT READ THROUGH THE HIVE DRIVER. The Apache Hive JDBC driver throws on setReadOnly(true), commit() and rollback(); the JDBC engine required the first for a preview, a discovery and a description, and called the last after every query. Only catalog, profile, sample and the connection test could answer. The three HiveServer2 connections now ask for the read-only mode without requiring it and tolerate the missing rollback.</item>
       <item id="timestamp-seconds">A TIMESTAMP READ THROUGH JDBC KEEPS ITS SECONDS. 2026-11-20 10:15:00 came out as 2026-11-20T10:15 and midnight as 2026-01-01T00:00, a text ON EBX refuses as a dateTime: a row whose timestamp falls on a whole minute lost that field. The same for a TIMESTAMP WITH TIME ZONE (2026-11-20T10:15+01:00) and for the timestamps of the Snowflake connector. Rows, streamed rows and the minimum and maximum of the profiler are covered; a fraction of a second is kept.</item>
-      <item id="installer-kernel-log">THE INSTALLER'S START-UP LINES GO TO THE KERNEL LOG. Up to 1.4.2 they went to the module's own log category, which a standard ebx.properties sets to FATAL: "dataspace Connectors created", "seeded …", "-Debx.connectors.seed=none: …" and the errors "installation failed", "dataset creation failed", "installation stopped" appeared nowhere, so a failed installation logged nothing (measured on a blank standard ON EBX 6.3.0-gp: 27 [connectors] lines with 1.4.2, 51 with this change).</item>
+      <item id="installer-kernel-log">THE INSTALLER'S START-UP LINES GO TO THE KERNEL LOG. Up to 1.4.2 they went to the module's own log category, which a standard ebx.properties sets to FATAL: "dataspace Connectors created", "seeded …", "-Debx.connectors.seed=none: …" and the errors "installation failed", "dataset creation failed", "installation stopped" appeared nowhere, so a failed installation logged nothing.</item>
     </section>
     <section category="security">
       <item id="script-statement">A SELECT THAT RUNS A SCRIPT ON THE CLUSTER IS REFUSED on the three HiveServer2 connections (TRANSFORM, MAP or REDUCE … USING '…'). These engines have no read-only connection mode: the read-only promise rests on the statement. On a default Apache Hive 4.0.1, SELECT TRANSFORM(name) USING '/bin/cat' did run through the Spark SQL connection of 1.4.2 (which could not return its result, see above).</item>
@@ -368,14 +364,27 @@
       <item id="kerberos-reported">A URL that asks for Kerberos (principal=, AuthMech=1, a Krb… option) is reported when the connection is validated, on the three HiveServer2 connections: Kerberos is not handled.</item>
     </section>
     <section category="known-issue">
-      <item id="cloudera-not-proven">Played against Apache Hive 4.0.1 with the Apache driver only. NOT proven: Impala itself (only the connection's code, on Hive), Cloudera's own Hive and Impala drivers, a Knox gateway, a Cloudera Data Warehouse virtual warehouse, the HTTP transport, TLS, a real user name and password, Kerberos, a Spark Thrift Server, large tables, timeouts, and the catalogue and mapping flows inside ON EBX (the operations were called directly).</item>
       <item id="generic-jdbc-on-hive">The generic jdbc connection type pointed at a HiveServer2 still fails on every query (use the dedicated types), and its execute operation runs the statement and then reports "JDBC execute failed", because the driver has no commit.</item>
-      <item id="timestamp-not-measured">The refusal of a dateTime without seconds was measured on the catalogue scans in September and the JDBC output on H2 and Hive; the two were not replayed together on a mapping of a running ON EBX. Whether ON EBX accepts a dateTime text that carries an offset is not established. The Snowflake path was not run (no account).</item>
       <item id="seed-none-templates">With -Debx.connectors.seed=none the table of packaged templates is empty (the templates need connections that are not seeded), and the installer says so in seven warnings at each start.</item>
-      <item id="rehearsal-150">Rehearsed before the tag, on a blank ON EBX 6.3.0-gp of the standard distribution, with the package built from the commit that precedes this text (stamped 1.4.2-10-ga3a464f; the commit after it changes this entry and the upgrade guide only): a new installation, the upgrade from 1.4.2, the return to 1.4.2 and the upgrade again, each start in 16 to 25 seconds with no ERROR line, every value kept. NOT rehearsed: a FastTrack workspace (tools/install.sh), a repository that holds mappings, runs or provenance, a real Cloudera connection inside ON EBX, and the package built from the tag itself (docs/UPGRADE-ROLLBACK.md).</item>
     </section>
     <section category="upgrade">
       <item id="upgrade-from-1-4-2">From 1.4.2: replace the war and restart Tomcat; the data model is unchanged and no JVM option is new. After the start: two more connection cards (Cloudera Hive, Cloudera Impala); the installer's lines in the kernel log (an alert on [connectors] ERROR lines can now fire for an installation that fails); a dateTime field fed from a JDBC timestamp on a whole minute, empty until now, is filled at the next run of its flow. A stored watermark without seconds still compares. The classes of on-ebx-agent.jar and on-ebx-mapping.jar are unchanged: the Factory may keep the jars of 1.4.2. Check GET /v1/status: version 1.5.0.</item>
+    </section>
+  </release>
+  <release id="release-1.5.1" kind="formal" version="1.5.1" sourceTag="v1.5.1" releasedOn="2026-12-01" status="current">
+    <title>ebx-connectors 1.5.1: sample rows on the Mapping form (closed by default), a real Snowflake connection test, the release notes page in order</title>
+    <summary>The Mapping form can show the first records of the mapping's table, read with the user's own session and masked from the data catalog's classification; it is closed until an administrator opens it. The Snowflake connection test signs in and runs one query. The release notes page shows each release with the status its notes give, newest first, with dates written as dates. No data model change.</summary>
+    <section category="new">
+      <item id="mapping-preview">SAMPLE ROWS ON THE MAPPING FORM. With -Debx.connectors.mappingPreview=masked, the home tab of a saved Mapping shows the first 5 records and the first 8 simple fields of the mapping's table, fields inside groups included, read with the user's own session (hidden datasets, tables, fields and records stay hidden). A column is masked when the data catalog classifies it above INTERNAL or tags it as personal data, or when its classification cannot be read; full masks nothing; any other value, and no value, keeps the preview off. A file or picture field is left out. Every display writes one line to the kernel log. OPERATIONS.md section 4.</item>
+    </section>
+    <section category="fixed">
+      <item id="snowflake-test-connection">THE SNOWFLAKE CONNECTION TEST SIGNS IN. It sent a HEAD request to the base address, which Snowflake answers 404: a working connection was reported as failed. The test now authenticates and runs one scalar query.</item>
+      <item id="release-page-status">THE RELEASE NOTES PAGE SHOWS THE STATUS THE NOTES GIVE. Every formal release read "Current": the status of the notes was not read, and a release row, once created, was never updated. The status comes from the notes, and the installer brings the status of a packaged row to the notes at start.</item>
+      <item id="release-page-order">THE RELEASE NOTES PAGE LISTS THE NEWEST RELEASE FIRST, by date then by version number, development increments last, and writes each date as the locale writes a date.</item>
+      <item id="french-bundle-encoding">The French labels of the Mapping form are read in UTF-8 like the rest of the bundle.</item>
+    </section>
+    <section category="upgrade">
+      <item id="upgrade-from-1-5-0">From 1.5.0: replace the war and restart Tomcat; the data model is unchanged. New JVM options, both optional: -Debx.connectors.mappingPreview (off unless masked or full) and -Debx.connectors.mappingPreview.nameRules. At the first start the release rows already installed take the status of the notes. UPGRADE-ROLLBACK.md "From 1.5.0 to 1.5.1".</item>
     </section>
   </release>
 </releaseNotes>

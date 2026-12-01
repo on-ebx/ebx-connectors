@@ -10,7 +10,7 @@ import com.on.ebx.connect.spi.ConnectorException;
 import com.on.ebx.connect.test.MockSaasHttpServer;
 
 /**
- * Gartner lot C, mocked HTTP: Workday OAuth refresh-token grant, REST paging by limit/offset up to max
+ * Gap lot C, mocked HTTP: Workday OAuth refresh-token grant, REST paging by limit/offset up to max
  * and total, one token refresh after a 401, RaaS with the integration user (Basic, never the bearer).
  */
 public final class WorkdayConnectorTest

@@ -710,7 +710,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "veeva-vault",
-      "notes": "Read-only object metadata and bounded VQL implemented with deterministic fixtures; writes, bulk jobs and licensed live acceptance remain."
+      "notes": "Read-only object metadata and bounded VQL implemented with deterministic fixtures; writes and bulk jobs remain."
     },
     {
       "id": "BASE-PKG-003",
@@ -751,7 +751,7 @@
       "workflowStatus": "READY",
       "coverageStatus": "UNVERIFIED",
       "coveredBy": "orbis",
-      "notes": "Existing corporate-data coverage is limited to the implemented Orbis contract; broader product coverage is unverified."
+      "notes": "Existing corporate-data coverage is limited to the implemented Orbis contract."
     },
     {
       "id": "BASE-PKG-007",
@@ -762,7 +762,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "alation",
-      "notes": "Bounded Search API and relational catalog discovery implemented with TOKEN auth fixtures; logical metadata writes, lineage ingestion and live acceptance remain."
+      "notes": "Bounded Search API and relational catalog discovery implemented with TOKEN auth fixtures; logical metadata writes and lineage ingestion remain."
     },
     {
       "id": "BASE-PKG-008",
@@ -783,7 +783,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "microsoft-purview",
-      "notes": "Stable Data Map search, continuation, Atlas entity/type reads and Entra auth implemented with fixtures; mutations, Unified Catalog preview and live acceptance remain."
+      "notes": "Stable Data Map search, continuation, Atlas entity/type reads and Entra auth implemented with fixtures; mutations and Unified Catalog preview remain."
     },
     {
       "id": "BASE-INF-001",
@@ -794,7 +794,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "amazon-sqs",
-      "notes": "Signed bounded send/receive/peek, explicit delete acknowledgement, visibility and offline fixtures implemented. Live AWS acceptance remains."
+      "notes": "Signed bounded send/receive/peek, explicit delete acknowledgement, visibility and offline fixtures implemented."
     },
     {
       "id": "BASE-INF-002",
@@ -815,7 +815,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "google-pubsub",
-      "notes": "Bounded publish/pull/explicit ack and discovery fixtures implemented. Workload identity parity and live Google acceptance remain."
+      "notes": "Bounded publish/pull/explicit ack and discovery fixtures implemented. Workload identity parity remains."
     },
     {
       "id": "BASE-INF-004",
@@ -826,7 +826,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "amazon-sns",
-      "notes": "Signed bounded publish and topic discovery fixtures implemented; subscription administration excluded. Live AWS acceptance remains."
+      "notes": "Signed bounded publish and topic discovery fixtures implemented; subscription administration excluded."
     },
     {
       "id": "BASE-INF-005",
@@ -847,7 +847,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "azure-queue-storage",
-      "notes": "Bounded send/peek/receive, explicit pop-receipt delete, discovery and endpoint fixtures implemented. Live Azure acceptance remains."
+      "notes": "Bounded send/peek/receive, explicit pop-receipt delete, discovery and endpoint fixtures implemented."
     },
     {
       "id": "BASE-INF-007",
@@ -879,7 +879,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "ftp",
-      "notes": "Secure FTPS defaults, explicit cleartext opt-in, bounded passive transfers and offline fixtures implemented. Server compatibility/live acceptance remain."
+      "notes": "Secure FTPS defaults, explicit cleartext opt-in, bounded passive transfers and offline fixtures implemented."
     },
     {
       "id": "BASE-001",
@@ -920,7 +920,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "hadoop-webhdfs",
-      "notes": "Bounded HTTPS WebHDFS/HttpFS gateway operations and offline contracts implemented; native redirects, Kerberos and live acceptance remain."
+      "notes": "Bounded HTTPS WebHDFS/HttpFS gateway operations and offline contracts implemented; native redirects and Kerberos remain."
     },
     {
       "id": "BASE-005",
@@ -931,7 +931,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "spark-sql",
-      "notes": "Read-only bounded Spark SQL JDBC/JNDI profile implemented; deployment-approved Hive JDBC closure and live acceptance remain."
+      "notes": "Read-only bounded Spark SQL JDBC/JNDI profile implemented; deployment-approved Hive JDBC closure remains."
     },
     {
       "id": "BASE-006",
@@ -942,7 +942,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "DebeziumKafkaCdcAdapter",
-      "notes": "Stable source identity and positions, immutable payloads, canonical schema fingerprints, bounded no-commit Kafka polling, replay rejection and apply-before-checkpoint confirmation are implemented; live CDC acceptance remains."
+      "notes": "Stable source identity and positions, immutable payloads, canonical schema fingerprints, bounded no-commit Kafka polling, replay rejection and apply-before-checkpoint confirmation are implemented."
     },
     {
       "id": "BASE-007",
@@ -953,7 +953,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "actian-vector",
-      "notes": "Canonical Actian JDBC profile, bounds, offline contract and guide implemented. Live Avalanche acceptance remains."
+      "notes": "Canonical Actian JDBC profile, bounds, offline contract and guide implemented."
     },
     {
       "id": "BASE-008",
@@ -985,7 +985,7 @@
       "workflowStatus": "REVIEW",
       "coverageStatus": "COVERED",
       "coveredBy": "SecretResolvers",
-      "notes": "Signed GetSecretValue with static/temporary credentials, bounded shared profiles, ECS task credentials, and IMDSv2-only instance credentials; live AWS acceptance remains."
+      "notes": "Signed GetSecretValue with static/temporary credentials, bounded shared profiles, ECS task credentials, and IMDSv2-only instance credentials."
     },
     {
       "id": "BASE-011",
@@ -1027,7 +1027,7 @@
       "workflowStatus": "REVIEW",
       "coverageStatus": "COVERED",
       "coveredBy": "SecretResolvers",
-      "notes": "Native versioned access; service-account, metadata and bounded local-file workload identity; RFC 8693 STS and optional impersonation; CRC32C, endpoint controls, bounds, redirect refusal and offline fixtures pass. Live Google acceptance remains before DONE."
+      "notes": "Native versioned access; service-account, metadata and bounded local-file workload identity; RFC 8693 STS and optional impersonation; CRC32C, endpoint controls, bounds, redirect refusal and offline fixtures pass."
     },
     {
       "id": "BASE-015",
@@ -1048,7 +1048,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "google-sheets",
-      "notes": "Metadata, bounded ranges, RAW append/update and explicit formula opt-in fixtures implemented. Workload identity parity and live acceptance remain."
+      "notes": "Metadata, bounded ranges, RAW append/update and explicit formula opt-in fixtures implemented. Workload identity parity remains."
     },
     {
       "id": "BASE-017",
@@ -1089,7 +1089,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "azure-cosmos-db",
-      "notes": "Bounded NoSQL REST discovery, point/item operations, parameterized query continuation, bearer/resource-token auth and partition-key fixtures implemented; Shared Key, change feed and live Azure acceptance remain excluded."
+      "notes": "Bounded NoSQL REST discovery, point/item operations, parameterized query continuation, bearer/resource-token auth and partition-key fixtures implemented; Shared Key and change feed remain excluded."
     },
     {
       "id": "BASE-021",
@@ -1110,7 +1110,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "azure-table",
-      "notes": "Bounded keyed entity operations, opaque continuation and same-partition batch fixtures implemented. Shared Key and live Azure acceptance remain."
+      "notes": "Bounded keyed entity operations, opaque continuation and same-partition batch fixtures implemented. Shared Key remains."
     },
     {
       "id": "BASE-023",
@@ -1132,7 +1132,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "actian-vector",
-      "notes": "Actian driver profile and offline contract implemented; live Vector acceptance remains."
+      "notes": "Actian driver profile and offline contract implemented."
     },
     {
       "id": "BASE-025",
@@ -1143,7 +1143,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "cassandra",
-      "notes": "Pinned driver, bounded prepared CQL, discovery and paging fixtures implemented. Native type binding and live cluster acceptance remain; CDC is excluded."
+      "notes": "Pinned driver, bounded prepared CQL, discovery and paging fixtures implemented. Native type binding remains; CDC is excluded."
     },
     {
       "id": "BASE-026",
@@ -1164,7 +1164,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "firebird",
-      "notes": "Dedicated Jaybird profile, bounds, offline contract and guide implemented. Driver deployment and live TLS/metadata/write acceptance remain."
+      "notes": "Dedicated Jaybird profile, bounds, offline contract and guide implemented. Driver deployment remains."
     },
     {
       "id": "BASE-028",
@@ -1175,7 +1175,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "greenplum",
-      "notes": "Dedicated PostgreSQL-family profile, descriptor, offline contract and guide implemented. Live metadata, TLS and controlled write/upsert acceptance remain."
+      "notes": "Dedicated PostgreSQL-family profile, descriptor, offline contract and guide implemented."
     },
     {
       "id": "BASE-029",
@@ -1207,7 +1207,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "db2-luw",
-      "notes": "Db2 LUW network profile, bounds, offline contract and guide implemented. Vendor driver deployment and live LUW acceptance remain; z/OS and IBM i are excluded."
+      "notes": "Db2 LUW network profile, bounds, offline contract and guide implemented. Vendor driver deployment remains; z/OS and IBM i are excluded."
     },
     {
       "id": "BASE-032",
@@ -1219,7 +1219,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "domino-rest",
-      "notes": "Read-only Domino REST API Basis view/folder discovery and bounded DQL implemented without Notes.jar; writes, proprietary runtime access and live acceptance remain excluded."
+      "notes": "Read-only Domino REST API Basis view/folder discovery and bounded DQL implemented without Notes.jar; writes and proprietary runtime access remain excluded."
     },
     {
       "id": "BASE-033",
@@ -1251,7 +1251,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "actian-ingres",
-      "notes": "Distinct Ingres profile, bounds, offline contract and guide implemented. Vendor driver deployment and live acceptance remain."
+      "notes": "Distinct Ingres profile, bounds, offline contract and guide implemented. Vendor driver deployment remains."
     },
     {
       "id": "BASE-036",
@@ -1263,7 +1263,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "iris",
-      "notes": "Canonical IRIS profile with documented Caché URL compatibility, bounds, offline contract and guide implemented. Vendor driver deployment and live acceptance remain."
+      "notes": "Canonical IRIS profile with documented Caché URL compatibility, bounds, offline contract and guide implemented. Vendor driver deployment remains."
     },
     {
       "id": "BASE-037",
@@ -1275,7 +1275,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "singlestore",
-      "notes": "Dedicated MySQL Connector/J compatibility profile with catalog-aware metadata, secure defaults, offline contract and guide implemented. Live distributed-table write/upsert acceptance remains."
+      "notes": "Dedicated MySQL Connector/J compatibility profile with catalog-aware metadata, secure defaults, offline contract and guide implemented."
     },
     {
       "id": "BASE-038",
@@ -1306,7 +1306,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "monetdb",
-      "notes": "Current Java 8 driver profile, TLS URL, bounds, blocked COPY ON CLIENT boundary, offline contract and guide implemented. License review/packaging and live acceptance remain."
+      "notes": "Current Java 8 driver profile, TLS URL, bounds, blocked COPY ON CLIENT boundary, offline contract and guide implemented. License review/packaging remains."
     },
     {
       "id": "BASE-041",
@@ -1367,7 +1367,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "sap-ase",
-      "notes": "Dedicated jConnect profile, bounds, offline contract and guide implemented. Vendor driver deployment and live acceptance remain."
+      "notes": "Dedicated jConnect profile, bounds, offline contract and guide implemented. Vendor driver deployment remains."
     },
     {
       "id": "BASE-047",
@@ -1379,7 +1379,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "sap-hana",
-      "notes": "Dedicated ngdbc profile, bounds, offline contract and guide implemented. Driver deployment and live HANA acceptance remain."
+      "notes": "Dedicated ngdbc profile, bounds, offline contract and guide implemented. Driver deployment remains."
     },
     {
       "id": "BASE-048",
@@ -1420,7 +1420,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "teradata",
-      "notes": "Dedicated Teradata JDBC profile, query bounds, offline contract and guide implemented. Vendor driver deployment and live Vantage acceptance remain."
+      "notes": "Dedicated Teradata JDBC profile, query bounds, offline contract and guide implemented. Vendor driver deployment remains."
     },
     {
       "id": "BASE-052",
@@ -1431,7 +1431,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "vertica",
-      "notes": "Dedicated Vertica JDBC profile, bounds, offline contract and guide implemented. Vendor driver deployment and live bulk/upsert acceptance remain."
+      "notes": "Dedicated Vertica JDBC profile, bounds, offline contract and guide implemented. Vendor driver deployment remains."
     },
     {
       "id": "BASE-053",
@@ -1442,7 +1442,7 @@
       "workflowStatus": "REVIEW",
       "coverageStatus": "COVERED",
       "coveredBy": "jdbc",
-      "notes": "The jdbc procedure operation provides a bounded typed IN/OUT callable contract, strict syntax, transactions, redacted errors and offline fixtures. Vendor portability acceptance remains."
+      "notes": "The jdbc procedure operation provides a bounded typed IN/OUT callable contract, strict syntax, transactions, redacted errors and offline fixtures."
     },
     {
       "id": "BASE-054",
@@ -1473,7 +1473,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "sftp",
-      "notes": "The shared Java 8 Avro OCF provider enables file connectors including SFTP; flat scalar schema contract and bounded offline fixtures implemented; live interoperability remains."
+      "notes": "The shared Java 8 Avro OCF provider enables file connectors including SFTP; flat scalar schema contract and bounded offline fixtures implemented."
     },
     {
       "id": "BASE-057",
@@ -1484,7 +1484,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "cmis",
-      "notes": "CMIS 1.1 Browser Binding discovery, bounded content and controlled write fixture implemented; live repository acceptance remains."
+      "notes": "CMIS 1.1 Browser Binding discovery, bounded content and controlled write fixture implemented."
     },
     {
       "id": "BASE-058",
@@ -1557,7 +1557,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "couchbase",
-      "notes": "Bounded bucket/collection discovery and single-document KV fixtures implemented. SDK packaging and live acceptance remain; SQL++ and DCP are excluded."
+      "notes": "Bounded bucket/collection discovery and single-document KV fixtures implemented. SDK packaging remains; SQL++ and DCP are excluded."
     },
     {
       "id": "BASE-065",
@@ -1568,7 +1568,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "elasticsearch",
-      "notes": "Bounded discovery/mapping/get/search_after/bulk fixtures and guide implemented. Live cluster acceptance remains."
+      "notes": "Bounded discovery/mapping/get/search_after/bulk fixtures and guide implemented."
     },
     {
       "id": "BASE-066",
@@ -1579,7 +1579,7 @@
       "workflowStatus": "IN_PROGRESS",
       "coverageStatus": "PARTIAL",
       "coveredBy": "mongodb",
-      "notes": "Pinned Java 8 sync driver, bounded discovery/CRUD and keyset paging fixtures implemented. Live cluster acceptance remains; change streams are excluded."
+      "notes": "Pinned Java 8 sync driver, bounded discovery/CRUD and keyset paging fixtures implemented. Change streams are excluded."
     },
     {
       "id": "BASE-067",

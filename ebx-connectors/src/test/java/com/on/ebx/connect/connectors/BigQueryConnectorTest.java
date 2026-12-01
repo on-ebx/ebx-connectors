@@ -11,7 +11,7 @@ import com.on.ebx.connect.spi.ConnectorConfig;
 import com.on.ebx.connect.test.MockSaasHttpServer;
 
 /**
- * Gartner lot C, mocked HTTP: BigQuery jobs.query, polling jobs.getQueryResults while the job runs,
+ * Gap lot C, mocked HTTP: BigQuery jobs.query, polling jobs.getQueryResults while the job runs,
  * pageToken paging up to max (truncated beyond), and the data-catalog operations through
  * INFORMATION_SCHEMA (region view with a location, per-dataset UNION ALL without).
  */

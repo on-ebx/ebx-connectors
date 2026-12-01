@@ -107,7 +107,7 @@ Base: `/ebx-connectors/rest/v1`, standard EBX authentication (Basic, token, sess
 
 Everything accepts `?dryRun=true` (simulation) and `?predicate=` instead of `key`. The webhook takes one
 mode only: an EBX session (Basic, token or SSO) of a user who holds the RUN right, the import running
-under that user. The shared-secret (`X-Webhook-Secret`) and HMAC-signature modes were removed (audit C2-10);
+under that user. The shared-secret (`X-Webhook-Secret`) and HMAC-signature modes were removed;
 send the document from a technical EBX account.
 
 ```bash
@@ -257,7 +257,7 @@ outside quotes) — a `SimpleDateFormat` pattern with a quoted literal such as `
 outer quoting, because it has no comma: `date(dd/MM/yyyy HH:mm:ss,yyyy-MM-dd'T'HH:mm:ss)` is passed
 through exactly as written (verified against the parser's own `splitArgs`/`unquote`, 2026-09-23). A
 regex quantifier such as `{2,4}` DOES need it: `regex('\d{2,4}')`. All registered names, exact
-syntax as read in `core/Transformations.java` (37 since 2026-10-23: `epochdate` and `joinwidth` added for the Factory's B2B test):
+syntax as read in `core/Transformations.java` (37 since 2026-10-23: `epochdate` and `joinwidth` added for the MDM Factory):
 
 | name | arguments | behaviour | example |
 |---|---|---|---|
@@ -318,7 +318,7 @@ model.
 A third-party connector (a class implementing `com.on.ebx.connect.spi.Connector` plus the file
 `META-INF/services/com.on.ebx.connect.spi.Connector`) is dropped as a jar in `WEB-INF/lib/`. A secret
 resolver for another vault follows the same pattern with `SecretResolver`. Complete example: the
-`../ebx-connectors-extension-sample` project (Nominatim), already deployed here.
+`../ebx-connectors-extension-sample` project (Nominatim).
 
 ## Security
 

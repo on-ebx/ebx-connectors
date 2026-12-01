@@ -16,7 +16,7 @@ import com.on.ebx.connect.spi.ConnectorConfig;
  * A timestamp read through JDBC must reach a mapping in a form ON EBX accepts as a dateTime: seconds always written.
  * {@code LocalDateTime.toString()} drops them when they are zero ({@code 2026-11-20T10:15}), and ON EBX then refuses the
  * value ("conversion error while handling input string '2026-11-20T10:15.000'"): every row whose timestamp falls on a
- * whole minute, midnight included, lost that field. Played on a real in-memory H2.
+ * whole minute, midnight included, lost that field. Runs on a real in-memory H2.
  */
 public final class JdbcTimestampTextTest
 {

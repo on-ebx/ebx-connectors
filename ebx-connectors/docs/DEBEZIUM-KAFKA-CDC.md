@@ -21,6 +21,6 @@ A feed mapping on the Kafka operation `cdc` applies each batch to its table (ups
 
 ## Current boundary
 
-The CDC path expects decoded Kafka key/value JSON and deliberately leaves the generic Kafka `consume` operation unchanged. Delivery is at-least-once: if EBX apply succeeds but checkpoint persistence fails, the batch can replay, so apply logic must remain idempotent by event ID. Avro/Protobuf converters, schema-registry compatibility enforcement, transaction metadata, and live Debezium acceptance remain separate work.
+The CDC path expects decoded Kafka key/value JSON and deliberately leaves the generic Kafka `consume` operation unchanged. Delivery is at-least-once: if EBX apply succeeds but checkpoint persistence fails, the batch can replay, so apply logic must remain idempotent by event ID. Avro/Protobuf converters, schema-registry compatibility enforcement and transaction metadata remain separate work.
 
 [Return to the connector user guide](USER-GUIDE.html)

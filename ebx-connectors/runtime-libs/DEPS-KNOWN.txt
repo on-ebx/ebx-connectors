@@ -1,6 +1,6 @@
 # Findings of tools/deps_check.sh that are accepted for now, one per line: <key> | <why, until when>.
 # A line whose finding has gone is reported as STALE: remove it.
-osv:com.rabbitmq:amqp-client:5.35.0 | GHSA-7822-rcf6-97fx, GHSA-cqgh-8p3p-mx4m on OSV 2026-10-24: not changed by lot L10 (decision of the product owner, 2026-10-24); read the fixed version in the advisory and move the RabbitMQ client in a later lot
+osv:com.rabbitmq:amqp-client:5.35.0 | GHSA-7822-rcf6-97fx, GHSA-cqgh-8p3p-mx4m on OSV 2026-10-24: not changed by lot L10 (decision of 2026-10-24); read the fixed version in the advisory and move the RabbitMQ client in a later lot
 osv:com.h2database:h2:2.1.212 | GHSA-22wj-vf5f-wrvj on OSV 2026-10-24: kept on purpose, the H2 connector driver follows the H2 of the repository server (2.1.212); decide with the repository upgrade
 #
 # OPEN POINTS of 2026-11-12 (audit C3-11). They are not findings accepted above: nothing is decided, and no jar was changed for them. Full text: docs/OPERATIONS.md section 9.

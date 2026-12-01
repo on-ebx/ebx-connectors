@@ -84,7 +84,7 @@ public final class ProductPublishTaskBean extends ScriptTaskBean
 		this.runId = report.getRunId();
 		this.status = report.getStatus();
 		// a workflow variable holds 180 characters at most (the instance record fails validation beyond);
-		// the full report stays readable from the Publication table by runId (CLAUDE.md §7)
+		// the full report stays readable from the Publication table by runId
 		final String text = report.getMessage();
 		this.message = text == null || text.length() <= 180 ? text : text.substring(0, 177) + "...";
 		this.rowCount = String.valueOf(report.getRowCount());

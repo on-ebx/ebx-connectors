@@ -189,6 +189,9 @@ export JAVA_TOOL_OPTIONS="-Debx.connectors.egress.blockPrivate=false -Debx.conne
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.ebx.ui.RunPanelViewTest
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.core.ConflictResolverPlanTest
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.core.ConflictPageTest
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.core.PreviewPrivacyTest
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.ebx.ui.MessageBundlesEncodingTest "$module_dir"
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.ebx.ui.MappingPreviewPlainTest
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.core.ScheduledFailureAlertTest
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.core.MappingSelectionTest
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" com.on.ebx.connect.core.RecordBookkeepingTest

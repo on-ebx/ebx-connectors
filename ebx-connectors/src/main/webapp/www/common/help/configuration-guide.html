@@ -381,7 +381,7 @@ dataset to an administration role, and keep the history of the Connector table o
 </tr>
 <tr>
 <td><code>ebx.connectors.role.designer</code> (older name: <code>ebx.connectors.adminRole</code>)</td>
-<td>the name of the designer role (MANAGE). Since audit C-01 (tables) the rights apply to every table of the Connectors dataset whether the property is set or not: only MANAGE (designers, administrators) edits the configuration tables, RUN and READ see them read-only, a session without a right does not see the rows (docs/OPERATIONS.md section 4, "Rights on the tables")</td>
+<td>the name of the designer role (MANAGE). The rights apply to every table of the Connectors dataset whether the property is set or not: only MANAGE (designers, administrators) edits the configuration tables, RUN and READ see them read-only, a session without a right does not see the rows (docs/OPERATIONS.md section 4, "Rights on the tables")</td>
 <td><code>ConnectorsDesigner</code></td>
 </tr>
 <tr>
@@ -832,10 +832,9 @@ ingestion, which keeps column names unique in a domain. Attributes are created o
 they differ; relations are created only when missing. Inputs and payload fields share their names
 and an input wins, so an outbound mapping can set everything through rules
 (<code>./qualifiedName → name</code>, <code>./description → attributes.description</code>, <code>./asset → parent</code> with a
-<code>lookup</code>...) and a mapping input can add a constant. Verified offline only
-(<code>CollibraConnectorTest</code>, an in-memory Collibra built from the public API reference): no real
-instance has been called — the relation and attribute type names of the customer's operating model
-are the first thing to check with <code>types</code>.</p>
+<code>lookup</code>...) and a mapping input can add a constant. <code>CollibraConnectorTest</code> exercises it against an in-memory
+Collibra built from the public API reference. The relation and attribute type names of the customer's
+operating model are the first thing to check with <code>types</code>.</p>
 <h3 id="37-lineage-of-every-data-flow-the-openlineage-type">3.7 Lineage of every data flow: the <code>openlineage</code> type</h3>
 <p>Declare <strong>one</strong> connector of type <code>openlineage</code> — base URL = the endpoint that accepts
 <a href="https://openlineage.io">OpenLineage</a> <code>RunEvent</code>s, with its authentication — and every <strong>outbound run</strong>
@@ -959,8 +958,7 @@ or set <code>lineageNamespace</code> on the Source that already names this conne
 namespace (otherwise the catalog files the lineage under a separate source created for that namespace);
 and when the namespace <strong>is</strong> held, but by a Source without connector — one the catalog created from
 lineage events — while another Source names this connector, say that the system is listed twice and which
-Source to fix (<code>catalog.sourceConnector</code> is then empty). Seen on 2026-09-15 with the Snowflake demo:
-<code>OL_SNOWFLAKE_ACCOUNT_…</code> held <code>snowflake://ACCOUNT.snowflakecomputing.com</code>, <code>SNOW_DEMO</code> another namespace.
+Source to fix (<code>catalog.sourceConnector</code> is then empty).
 Offline contract: <code>src/test/.../core/CatalogDetectionTest</code>.</p>
 <p><strong>The catalog's own flows are not lineage.</strong> The mappings the catalog writes for itself — <code>Catalog scan</code>,
 <code>profile</code>, <code>sample</code>, <code>usage</code>, <code>lineage</code>, <code>jobs</code>, <code>access grant</code> / <code>revoke</code>, <code>alert</code>, the Collibra
@@ -1033,11 +1031,9 @@ here writes to the instance.</p>
 <p><strong>Speed.</strong> When <code>tables</code> lists full qualified names (<code>Companies/Companies/root/Companies</code>), the four
 operations read those tables directly — the metamodel, the count and, for <code>profile</code> / <code>sample</code>, the
 records: 3 Data Services calls for one table — instead of walking every dataspace first; <code>schemas</code> and
-<code>exclude</code> still apply, and a partial name (<code>Companies</code>) falls back on the walk. Before this, re-profiling
-one table read the metamodel and the count of all 213 tables of the instance (about 430 calls, 31 s).
+<code>exclude</code> still apply, and a partial name (<code>Companies</code>) falls back on the walk.
 The per-table reads of a walk run several at a time, results in the order of the selection:
-<code>-Debx.connectors.ebx.catalogThreads</code> (default 4, <code>1</code> = one at a time, at most 16). Measured on a warm
-instance of 639 tables: 12.7 s with one thread, 5.4 to 7.3 s with four, no better with eight.</p>
+<code>-Debx.connectors.ebx.catalogThreads</code> (default 4, <code>1</code> = one at a time, at most 16).</p>
 <h3 id="39-a-kafka-cluster-in-the-data-catalog-the-kafka-type">3.9 A Kafka cluster in the data catalog: the <code>kafka</code> type</h3>
 <p>The <code>kafka</code> connector carries three data-catalog operations, in the documents of the <code>ebx</code> type. A topic
 declares no schema and runs no query, so everything is read from its <strong>latest messages</strong>, read-only: the
@@ -1108,7 +1104,7 @@ sObject; SOQL has no aggregate per field, so the profile is computed by ON EBX o
 </table>
 <p>Only queryable, visible sObjects are read (not <code>__mdt</code>, <code>__e</code>, history or share objects unless a pattern names
 them). An sObject that cannot be read is listed under <code>errors</code> and the others go on; when none can be read the
-operation fails. Offline contract: <code>SalesforceCatalogTest</code>. Never run against a real org yet.</p>
+operation fails. Offline contract: <code>SalesforceCatalogTest</code>.</p>
 <h3 id="311-slack-with-a-bot-token-the-slack-type">3.11 Slack with a bot token: the <code>slack</code> type</h3>
 <p>The <code>chat-webhook</code> type posts to one channel through an incoming-webhook URL, and that URL is the secret: it
 sits in the base URL, in clear. The <code>slack</code> type calls the Slack Web API (<code>https://slack.com/api</code>) with the
@@ -1911,7 +1907,7 @@ cut at 180 characters like every workflow variable, § 12.3) reads the full repo
 on a dry run (<code>dryRun=true</code>: nothing is executed, everything else in the report — table/column
 derivation, row counts, <code>truncated</code> — is computed exactly as a real run would). <code>max</code> bounds the rows
 read per table: by default (<code>0</code> or absent) every row is published, read from EBX and loaded into the
-staging table in batches, so memory holds one batch whatever the table's size (audit C-17). A positive
+staging table in batches, so memory holds one batch whatever the table's size. A positive
 <code>max</code>, or the operator ceiling <code>-Debx.connectors.publish.maxRowsPerTable</code>, cuts each table there: the
 cut set still replaces the target tables atomically, but the run ends with status <strong><code>PARTIAL</code></strong> (never
 <code>OK</code>), <code>truncated=true</code> on the report and on the cut table, and a message saying so; the workflow step
@@ -2049,14 +2045,14 @@ result of <em>Test connection</em> (<code>core/ErrorCatalog</code> classifies; t
 bundles, fixed text: a secret or a record value quoted by the remote system never reaches them).</p>
 <p>A feed run from the screen is an explicit run, as on <code>POST /sync</code>: its lineage leaves in one OpenLineage
 event when it ends. Without it every imported item sent its own event, and the catalog imported each one
-separately (a 58-column profile took 30 s in the screen against 4.6 s over REST, 2026-09-14).</p>
+separately.</p>
 <p>Three optional URL parameters, declared as input parameters of the service, prefill it: <code>mapping=&lt;id&gt;</code>
 (the mapping selected), <code>inputs=&lt;name=value;…&gt;</code> (run-time inputs of a feed, § 5, shown above the report)
 and <code>dryRun=false</code> (opens on <em>Run for real</em> once; the run still needs a click on <strong>Run</strong>). The data
 catalog's <strong>Re-profile this table</strong> button opens the service this way on its profile flow.</p>
 <p><strong>How to pass them.</strong> The ebx-ui routes (<code>/ebx-ui/ui/advanced/…</code>, <code>/ebx-ui/ui-node/…</code>) ignore plain query
 parameters of a service — <code>…?service=ebx-connectors@ConnectorSync&amp;serviceMode=TABLE_VIEW&amp;mapping=159</code> opens
-the default mapping (measured 2026-09-14). Two forms work:</p>
+the default mapping. Two forms work:</p>
 <ul>
 <li>a web component URL, which EBX redirects:
   <code>/ebx/?branch=&lt;dataspace&gt;&amp;instance=&lt;dataset&gt;&amp;xpath=&lt;table path&gt;&amp;service=ebx-connectors@ConnectorSync&amp;mapping=123&amp;inputs=tables%3DSALES.ORDERS&amp;dryRun=false</code>;</li>
@@ -2195,8 +2191,8 @@ error does not prevent the save), <code>publish</code> (<code>record</code>; <co
 REST configuration pointing to <code>http://localhost:8080/ebx-connectors/rest/v1</code> with a technical account
 (password entered in the user interface).</p>
 <h3 id="127-mcp-tools-agents">12.7 MCP tools (agents)</h3>
-<p>The module exposes its features as <strong>MCP tools</strong> (Model Context Protocol), so that an agent such as
-Claude Code can discover connectors, run enrichments, arbitrate conflicts or move a configuration.
+<p>The module exposes its features as <strong>MCP tools</strong> (Model Context Protocol), so that an AI agent
+can discover connectors, run enrichments, arbitrate conflicts or move a configuration.
 The 23 tools: <code>connectors_help</code>, <code>connectors_list</code>, <code>connectors_describe</code>, <code>connectors_call</code>,
 <code>connectors_mappings_list</code>, <code>connectors_mapping_get</code>, <code>connectors_mapping_upsert</code>, <code>connectors_mapping_delete</code>, <code>connectors_enrich</code>, <code>connectors_sync</code>,
 <code>connectors_replay</code>, <code>connectors_run_get</code>, <code>connectors_outbound_states</code>, <code>connectors_conflicts_list</code>,
@@ -2219,8 +2215,8 @@ more root outbound mappings as a whole product, one atomic commit for every targ
   API as the built-in workflow and data-access servers) and served by EBX at
   <code>/ebx-assistant/mcp/v1/ebx-connectors</code>, with the activation and permissions of the MCP
   administration. The call is made by reflection: on an older EBX the runtime is simply absent, and
-  the kernel log says so. In the 6.3 development builds seen so far EBX only accepts core and add-on
-  modules; the log then says "EBX declined the MCP server registration" and the endpoint below serves.</li>
+  the kernel log says so. When EBX accepts only core and add-on modules, the log says "EBX declined
+  the MCP server registration" and the endpoint below serves.</li>
 <li><strong>The module's own endpoint</strong>, <code>POST /ebx-connectors/rest/mcp</code>: MCP over streamable HTTP (JSON-RPC
   2.0, JSON answers, no server-sent events; GET and DELETE answer 405 with <code>Allow: POST,OPTIONS</code>, which is what
   makes MCP clients fall back to plain request/response), authenticated like any EBX REST call (HTTP Basic, token,

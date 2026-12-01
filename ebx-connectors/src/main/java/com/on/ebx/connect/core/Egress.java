@@ -353,7 +353,7 @@ public final class Egress
 	{
 		final List<String[]> patterns = Egress.patterns();
 		final boolean required = Egress.flag(Egress.REQUIRE_PROPERTY);
-		// Insecure-by-default posture (the security review of September 2026, finding 07): logged once so an
+		// Insecure-by-default posture (SECURITY-REVIEW-2026-09-11.md, finding 07): logged once so an
 		// operator who never set ebx.connectors.allowedHosts finds out from the log, not from an incident.
 		if (patterns.isEmpty() && !required && Egress.WARNED.compareAndSet(false, true))
 		{

@@ -43,7 +43,7 @@ Three ideas carry everything:
 |---|---|---|
 | **Connector** | A configured access to one external system: URL, authentication, options, and a **trust level**. | `GLEIF` — the public LEI registry, trust 90 |
 | **Mapping** | For one connector operation and one EBX table: what is sent to the service (the *inputs*) and how its answer is written into EBX (the *rules*), or the reverse for an outbound mapping. | "GLEIF record → company legal information" |
-| **Enrichment** | Running one or several mappings on a record or a table: from the user interface, the REST API, a workflow, a scheduled task or a table trigger. | Enrich *Exemplar Industries* with Wikidata, INSEE and VIES |
+| **Enrichment** | Running one or several mappings on a record or a table: from the user interface, the REST API, a workflow, a scheduled task or a table trigger. | Enrich *Air Liquide* with Wikidata, INSEE and VIES |
 
 Every write done by a connector is remembered (**provenance**), and when a less trusted source disagrees with a more trusted one, the proposal is kept as a **conflict** for a steward to decide.
 
@@ -265,7 +265,7 @@ curl -u user:pwd -X POST "http://localhost:8080/ebx-connectors/rest/v1/enrich?da
 
 # a document pushed by an external application through a feed mapping (webhook)
 curl -u user:pwd -X POST "http://localhost:8080/ebx-connectors/rest/v1/webhook/34" -H "Content-Type: application/json" \
-     -d '{"items":[{"siren":"123456789","name":"Exemplar Industries","city":"Paris","country":"FR"}]}'
+     -d '{"items":[{"siren":"552096281","name":"Air Liquide","city":"Paris","country":"FR"}]}'
 ```
 
 The answer details each mapping (`status`, `message`, `changes`, `conflicts`) and summarises: `ok`, `errors`, `conflicts`, `hasConflicts`.
@@ -329,7 +329,7 @@ Several sources can describe the same company, and they do not always agree. The
 
 ![Field provenance](img/provenance-table.png)
 
-Example on *Exemplar Industries*: Wikidata (40) fills the empty legal name with "Exemplar Industries"; the INSEE-based *Recherche d'entreprises* connector (85) overwrites it with the official name; when Wikidata runs again it is refused and a conflict is logged; VIES (80), which prefixes the legal form, is refused too. On *Microsoft France*, whose name was typed before the module existed (provenance unknown = manual = 100), every connector proposal ends as a conflict.
+Example on *Air Liquide*: Wikidata (40) fills the empty legal name with "Air Liquide"; the INSEE-based *Recherche d'entreprises* connector (85) overwrites it with the official name; when Wikidata runs again it is refused and a conflict is logged; VIES (80), which prefixes the legal form, is refused too. On *Microsoft France*, whose name was typed before the module existed (provenance unknown = manual = 100), every connector proposal ends as a conflict.
 
 ![The Conflict table](img/conflict-table.png)
 

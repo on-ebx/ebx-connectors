@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * Business key to record key, for the records of one table (audit C-10). Built once per run by one streaming read of
  * the table, then asked instead of EBX: an XPath predicate on a field that is not the primary key scans the whole
- * table, once per feed row (CLAUDE.md section 5), where a hash lookup costs nothing (section 15: the master reload
+ * table, once per feed row, where a hash lookup costs nothing (the master reload
  * that took 263 s took 36 s once its per-row lookups were replaced by one read per table joined in memory).
  * <p>
  * It answers exactly what the XPath predicate {@code ./f1='v1' and ./f2='v2'} would, or says it cannot:

@@ -18,9 +18,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.on.ebx.connect.spi.Connector;
 
 /**
- * Which Kafka offsets a feed commits (audit C-06), measured on a {@code MockConsumer} and a sink that plays
+ * Which Kafka offsets a feed commits (audit C-06), checked with a {@code MockConsumer} and a sink that plays
  * the engine: it commits batches and reports them the way {@code ConnectorService.FeedSink} does. No broker,
- * no EBX. What a real broker does with the commit (a group that dropped the consumer, a rebalance) is not here.
+ * no EBX.
  */
 public final class KafkaConsumeOffsetsTest
 {

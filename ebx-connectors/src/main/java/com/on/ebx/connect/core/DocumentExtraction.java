@@ -11,7 +11,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * Pure rules of the document feed (Gartner lot A): the prompt that asks a language model for the
+ * Pure rules of the document feed (gap lot A): the prompt that asks a language model for the
  * attributes of a target table found in a document, and the reading of its answer into one item a
  * normal inbound mapping imports. No EBX type and no network: tested offline ({@code DocumentExtractionTest}).
  * <p>

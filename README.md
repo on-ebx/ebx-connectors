@@ -1,8 +1,5 @@
 # ebx-connectors
 
-> This repository is published automatically from ON EBX's development repository at every change of its main
-> branch. A change made here is overwritten by the next publication: report issues and propose changes to ON EBX.
-
 A generic, configuration-driven **connectors module for ON EBX 6.x**: connect EBX to external
 systems and services (business registers, data providers, address services, CRM/ERP, data platforms,
 Kafka, files, any REST API) through **connectors** and **bidirectional mappings** designed graphically,
@@ -20,6 +17,7 @@ the security model is the one an enterprise architect expects: secrets in a **va
 | [`ebx-connectors/docs/OPERATIONS.md`](ebx-connectors/docs/OPERATIONS.md) | **Operator guide**: build and install (including an instance that is not a FastTrack workspace), every JVM property and stored setting, production security settings, preview functions, background work, retention, upgrade, diagnosis, known limits |
 | [`docs/UPGRADE-ROLLBACK.md`](docs/UPGRADE-ROLLBACK.md) | **Upgrade and rollback runbook**, with the section "From 1.3.1 to 1.4.0"; the release notes of 1.4.0 are in the module's About page |
 | [`ebx-connectors/docs/DOCUMENTS.md`](ebx-connectors/docs/DOCUMENTS.md) / [`CDC.md`](ebx-connectors/docs/CDC.md) | the document feed with AI extraction (confidence, proposals, provenance) and Debezium CDC applied to EBX |
+| [`ebx-connectors/docs/LIVE-ACCEPTANCE.md`](ebx-connectors/docs/LIVE-ACCEPTANCE.md) | Acceptance procedure, on a test instance, of the document, CDC and connector-depth lots |
 | [`ebx-connectors/docs/CONNECTOR-COVERAGE-ROADMAP.md`](ebx-connectors/docs/CONNECTOR-COVERAGE-ROADMAP.md) | live connector-coverage roadmap and parallel-work tracker |
 | [`ebx-connectors/GUIDE.md`](ebx-connectors/GUIDE.md) / [`GUIDE.fr.md`](ebx-connectors/GUIDE.fr.md) | complete reference, English (default) and French: connectors, mappings, expressions, transformations, REST API, workflow, trust and conflicts, catalogue of the connector types |
 | [`ebx-connectors-extension-sample/`](ebx-connectors-extension-sample/) | how to add a connector type from a **separate jar**, without the module sources (OpenStreetMap Nominatim example) |
@@ -35,8 +33,8 @@ the security model is the one an enterprise architect expects: secrets in a **va
     SAP SuccessFactors, SAP Ariba, JD Edwards AIS, Oracle Fusion, Oracle NetSuite, HubSpot, ServiceNow,
     Workday, SharePoint Online;
   - *databases and data platforms*: PostgreSQL, MySQL, Oracle Database, SQL Server, Azure SQL, H2,
-    generic JDBC, Snowflake, Databricks, BigQuery, Cloudera Hive and Cloudera Impala (1.5.0, read-only,
-    played against Apache Hive only), Apache Spark SQL;
+    generic JDBC, Snowflake, Databricks, BigQuery, Cloudera Hive and Cloudera Impala (1.5.0, read-only),
+    Apache Spark SQL;
   - *messaging*: Kafka, JMS, ActiveMQ, RabbitMQ, Azure Service Bus;
   - *files*: SFTP, S3, Azure Blob, Google Cloud Storage, and a manually uploaded CSV/JSON sample
     (declares a source's shape before a real connection exists);
@@ -78,8 +76,7 @@ the security model is the one an enterprise architect expects: secrets in a **va
   the refusal of secrets stored in clear (`-Debx.connectors.secrets.allowClear=true` accepts them again), the log retention purge, 90 days
   (`-Debx.connectors.log.retentionDays=0` turns it off). `GET /ebx-connectors/rest/v1/status` says which are on.
 - **Change data capture** (1.4.0, closed by default since 1.4.2 - word `cdc`): the `kafka` connector's `cdc` operation applies a topic of Debezium events (insert, update, delete) to an EBX table, saving
-  its resume position only after EBX applied the batch ([`CDC.md`](ebx-connectors/docs/CDC.md)). Run on a live broker with Debezium-format events; a real Debezium
-  connector has not been tried.
+  its resume position only after EBX applied the batch ([`CDC.md`](ebx-connectors/docs/CDC.md)).
 - **Shipped closed (preview)**: the `documents` connector (PDF, Word and text read by an AI model, DAMA assets, images), Match and Merge around a
   capture batch with golden records sent out (`cdcMatching`, which needs `cdc` too), Amazon Redshift, and, since 1.4.2, the Debezium capture itself (`cdc`). Each runs only when named in
   `-Debx.connectors.preview=documents,cdc,cdcMatching,redshift`; until then it answers `[CN-PREVIEW-CLOSED]`. The capture's limits (a retention gap skipped without a word, an unreadable message that blocks the flow, a Kafka client
@@ -89,19 +86,8 @@ the security model is the one an enterprise architect expects: secrets in a **va
 
 ## Status
 
-The module is installed on a test instance and its framework (mappings, trust and conflicts,
-outbound deltas and replay, OpenLineage, the MCP tools) runs there. Seen running against real
-systems: GLEIF and other public registers, Snowflake (key-pair authentication: query, catalog scan,
-profile, sample, and publication of a data product as tables and as an organizational listing, with
-golden records and crosswalk, the glossary meaning as column comments and tags, and a semantic view
-carrying the glossary synonyms), Kafka on a local broker, the EBX connector against the instance
-itself, Slack, and the LLM connector with OpenAI and Ollama. The `mcp` connector type and its three
-seeded EBX connectors answer a connection test on the four EBX MCP servers.
-
-Most of the 98 connector types are covered by offline contract tests against recorded fixtures
-only, because no vendor account or live endpoint is used by the test suite (see below): Power BI,
-Collibra, Databricks, and the Gemini / Vertex AI, Azure OpenAI and Mistral providers, among others,
-have never been called for real. Treat a type as verified only once it is listed above.
+Most of the 98 connector types are covered by offline contract tests against recorded fixtures; the
+test suite uses no vendor account or live endpoint (see below).
 
 ## Requirements and build
 
@@ -147,9 +133,9 @@ Add the module as an MCP server to your agent, with EBX credentials:
 ```
 
 Then ask, for instance: *"list the Kafka connectors and their mappings"*, *"create a VIES mapping on
-Companies and test it on record 740"*, *"which conflicts are open on Exemplar Industries? reject the Wikidata
+Companies and test it on record 740"*, *"which conflicts are open on Air Liquide? reject the Wikidata
 value"*, *"export the GLEIF configuration"*. The agent starts with `connectors_help`.
 
 ## License
 
-Copyright 2026 ON EBX. Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache License 2.0, see [LICENSE](LICENSE).

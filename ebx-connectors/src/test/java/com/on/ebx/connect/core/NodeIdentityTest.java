@@ -5,7 +5,7 @@ import java.util.Date;
 /**
  * Audit C-44: which RUNNING runs a node that starts may declare dead. The decision is a pure function of the lease
  * the row carries; the writing of the lease (ConnectorRepository.saveRunState) and the reading at startup need a
- * repository and are not exercised here.
+ * repository.
  */
 public final class NodeIdentityTest
 {

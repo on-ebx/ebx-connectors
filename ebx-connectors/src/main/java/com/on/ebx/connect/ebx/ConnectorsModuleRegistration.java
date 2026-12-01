@@ -45,7 +45,7 @@ public final class ConnectorsModuleRegistration extends ModuleRegistrationListen
 	{
 		super.handleRepositoryStartup(pContext);
 		// every line of the start goes to the kernel log: the category a context hands a module (log.wbp.<module>.main) is at FATAL in the standard
-		// ebx.properties, so the installer's lines, its errors included, appeared in no file on a standard instance (measured 2026-11-21)
+		// ebx.properties, so the installer's lines, its errors included, appear in no file on a standard instance
 		final com.orchestranetworks.service.LoggingCategory log = com.orchestranetworks.service.LoggingCategory.getKernel();
 		// before anything below starts a thread: a repository restarted in the same class loader finds
 		// the executors stopped by the previous shutdown

@@ -26,7 +26,7 @@ import com.orchestranetworks.service.Session;
 /**
  * Deletes, by age, the rows the module writes about its own activity and never reads again.
  * <p>
- * <b>On by default, at 90 days</b> (owner decision of 2026-10-06): {@code ebx.connectors.log.retentionDays} unset
+ * <b>On by default, at 90 days</b> (decision of 2026-10-06): {@code ebx.connectors.log.retentionDays} unset
  * means 90, {@code 0} turns the whole purge off, and each table has its own age
  * ({@code ebx.connectors.retention.<table>Days}, {@code 0} keeps that table for ever). What is still needed is
  * never deleted whatever its age: an open conflict, a running run, the outbound state of a record that exists.

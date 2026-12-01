@@ -8,12 +8,12 @@
 #   --dry-run   print what would be done and change nothing (the Tomcat check, the version and the file
 #               synchronisation preview are still computed, read only)
 #   EBX_WORKSPACE        the ebx-ps-fasttrack workspace folder
-#                        (default: $HOME/Fasttrack/Test 6.3.0/FT 6.3 RC/Workspace/ebx-ps-fasttrack)
+#                        (default: the FastTrack 6.3.0 workspace path set below in this script)
 #   EBX_INSTALL_LOG      log file (default: ${TMPDIR:-/tmp}/ebx-connectors-install-<time>.log)
 #
 # RUN ONLY WHILE TOMCAT IS STOPPED: a class replaced under a running Tomcat gives NoSuchMethodError on the classes
-# already loaded (field notes §10). The script refuses when the Tomcat of THIS workspace runs; another instance
-# on the machine (a 6.2.3 demo, a second RC) may keep running.
+# already loaded. The script refuses when the Tomcat of THIS workspace runs; another instance
+# on the machine (a 6.2.3 demo, a second test instance) may keep running.
 #
 # Why the version is computed here: the deployed copy is not a git repository, so tools/version.sh run there answers
 # 0.0.0-unknown. The version and the commit are read from THIS repository, before the synchronisation, and handed to
@@ -29,7 +29,7 @@
 # The workspace project's .classpath is NOT overwritten by the rsync (excluded) and is amended: Jackson lib entries before the server
 # project, so that Eclipse's builder compiles against Jackson 2.18 and not the server lib's 2.14.2; a copy .classpath.bak-<date> the first time.
 # A jar that is replaced is first copied to <workspace>/ebx-connectors/.runtime-libs-replaced/<time>/ (a rollback is a copy back).
-# Never pipe this script into head: the pipe closes and the next echo kills it half way (field notes §15).
+# Never pipe this script into head: the pipe closes and the next echo kills it half way.
 set -euo pipefail
 
 dry_run=false

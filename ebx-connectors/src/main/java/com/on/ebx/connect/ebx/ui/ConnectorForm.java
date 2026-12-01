@@ -165,7 +165,7 @@ public final class ConnectorForm extends UIForm
 
 	/**
 	 * The ebx-ui routes drop a service's plain query parameters: {@code &mapping=91} opened the sync
-	 * service on the first mapping instead (seen 2026-09-14). They travel in {@code serviceParams}, the
+	 * service on the first mapping instead. They travel in {@code serviceParams}, the
 	 * base64 of a JSON object, which EBX honors on {@code ui/advanced} and {@code ui/custom/<key>} alike.
 	 */
 	private static String serviceParams(final String pName, final String pValue)
@@ -216,8 +216,7 @@ public final class ConnectorForm extends UIForm
 	 * directly in the modern workspace ("Edit flow"). Never through {@code UIHttpManagerComponent}
 	 * against the legacy {@code /ebx/} manager: that bridge nests a hybrid legacy/modern/legacy frame
 	 * stack, and the record's own native Close then revokes the whole hybrid sub-session and drops the
-	 * entire tab back to the login page (found live 2026-09-11 on this exact button -- reproducible,
-	 * not a one-off). {@code Mapping/id} is an auto-increment {@code xs:int} ({@code osd:autoIncrement}),
+	 * entire tab back to the login page (on this exact button). {@code Mapping/id} is an auto-increment {@code xs:int} ({@code osd:autoIncrement}),
 	 * so the predicate is unquoted -- confirmed against a real record's own EBX-generated URL, which
 	 * addressed it as {@code ./id=67}, not {@code ./id='67'}.
 	 */
@@ -228,10 +227,10 @@ public final class ConnectorForm extends UIForm
 
 	/**
 	 * The same record with its Mapping Designer service opened on it ("Design/test") -- same bridge
-	 * bug, reproduced live on this button 2026-09-12, same fix. {@code service=...&serviceMode=RECORD}
+	 * bug, same fix. {@code service=...&serviceMode=RECORD}
 	 * next to {@code workspaceDisplay=record:...} is the query shape EBX itself emits for a
-	 * record-scoped service (confirmed against the live nested frame's own URL). A table-scoped
-	 * service on the same URL would instead win outright and drop the record (found live 2026-09-11),
+	 * record-scoped service (as in the nested frame's own URL). A table-scoped
+	 * service on the same URL would instead win outright and drop the record,
 	 * which is why the catalog's own record links never combine the two.
 	 */
 	static String mappingDesignerURI(final Adaptation pFlow)
@@ -460,7 +459,7 @@ public final class ConnectorForm extends UIForm
 	 * Live, read-only egress-allow-list posture for this connector — computed on every render, never
 	 * cached, never guessed: it reflects whatever ebx.connectors.allowedHosts resolves to right now.
 	 * Distinguishes "no admin has set up the allow-list yet" from "the list exists but has gone stale
-	 * relative to this connector" (the security review of September 2026, finding 07) — the human who
+	 * relative to this connector" — the human who
 	 * maintains the list needs a different action in each case.
 	 */
 	private static void egressPosture(final UIFormPaneWriter pWriter, final UIFormContext pContext)
@@ -612,8 +611,7 @@ public final class ConnectorForm extends UIForm
 			pWriter.add("<div class=\"ftcn-flow-create\"><div><strong>").add(MappingForm.escape(text(locale, "connectorForm.flows.create")))
 				.add("</strong><span>").add(MappingForm.escape(text(locale, "connectorForm.flows.create.help")))
 				.add("</span></div>");
-			/* Opens the Mapping creation form directly (the route of the table's own "+", seen live
-			 * 2026-09-16) and remembers this connector so the form starts with it selected
+			/* Opens the Mapping creation form directly (the route of the table's own "+") and remembers this connector so the form starts with it selected
 			 * (MappingForm.createPrefill); EBX offers no URL parameter to preset a field. */
 			pWriter.addButtonJavaScript(workspaceButton(mappingTableURI(connector) + "?service=@creation", message(locale, "connectorForm.flows.create.action"),
 				MappingForm.CREATE_CONNECTOR_KEY, connector.getOccurrencePrimaryKey().format(), userId));
@@ -662,7 +660,7 @@ public final class ConnectorForm extends UIForm
 	 * A flow-card button that navigates the top window to a full ebx-ui workspace route. Never
 	 * buildButtonPreview: its modal inner pop-up is an iframe, and an /ebx-ui/ui/advanced/data/ route
 	 * loaded there renders a whole second EBX shell (header, toolbar, and the Connectors dataset's
-	 * table tree on the left) inside the perspective (found live 2026-09-14 on "Edit flow"). When the
+	 * table tree on the left) inside the perspective (on "Edit flow"). When the
 	 * connector was opened from a perspective (/ui/custom/<key>/), the route is rewritten onto that
 	 * perspective so its own menu stays; outside any perspective the generic browser is kept.
 	 * With a return key, the connector page is remembered in sessionStorage under that key before
