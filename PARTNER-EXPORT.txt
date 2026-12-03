@@ -1,3 +1,3 @@
-Exported from EBX-Connectors commit 26d66868e4980e8bf2bdacdeb7704fe3417f6f7e
-Merge release/1.6.0
+Exported from EBX-Connectors commit a7732d97c43e3be60bcfffdca77bbbecad1448d9
+Merge docs/catch-up-1.6.0: the relations read by the catalog scans, in the guides
 This repository is generated: every sync replaces its whole content. A change made here is lost at the next sync.
