@@ -24,6 +24,7 @@ public final class PerspectiveInstallerTest
 		check(actions > 0, "perspective needs actions");
 		about(definition);
 		existingPerspective();
+		addedLater(definition);
 		System.out.println("PerspectiveInstallerTest OK (" + actions + " actions)");
 	}
 
@@ -57,6 +58,33 @@ public final class PerspectiveInstallerTest
 		rows.add(new PerspectiveInstaller.MenuRow("7", "action", "1", PerspectiveInstaller.ABOUT_SERVICE_KEY, 9000));
 		check(PerspectiveInstaller.hasService(rows, PerspectiveInstaller.ABOUT_SERVICE_KEY), "an About item anywhere in the menu counts: never duplicated");
 		check(PerspectiveInstaller.lastSection(new java.util.ArrayList<PerspectiveInstaller.MenuRow>()) == null, "a menu without section has no last section");
+	}
+
+	/** The export and import screens: in the packaged menu just before About, and placed before About in a menu installed earlier. */
+	private static void addedLater(final JsonNode pDefinition)
+	{
+		final JsonNode sections = pDefinition.path("items");
+		final JsonNode children = sections.get(sections.size() - 1).path("children");
+		check(PerspectiveInstaller.CONFIG_EXPORT_SERVICE_KEY.equals(children.get(children.size() - 3).path("serviceKey").asText()), "export comes before import and About");
+		check(PerspectiveInstaller.CONFIG_IMPORT_SERVICE_KEY.equals(children.get(children.size() - 2).path("serviceKey").asText()), "import comes just before About");
+		for (final String key : PerspectiveInstaller.ADDED_LATER)
+		{
+			check(PerspectiveInstaller.findItem(sections, key) != null, key + " is in the packaged perspective, so it can be added to an existing one");
+		}
+		final java.util.List<PerspectiveInstaller.MenuRow> rows = new java.util.ArrayList<PerspectiveInstaller.MenuRow>();
+		rows.add(new PerspectiveInstaller.MenuRow("1", "section", null, null, 1000));
+		rows.add(new PerspectiveInstaller.MenuRow("2", "action", "1", "x@A", 1000));
+		rows.add(new PerspectiveInstaller.MenuRow("3", "action", "1", PerspectiveInstaller.ABOUT_SERVICE_KEY, 2000));
+		final int export = PerspectiveInstaller.orderBefore(rows, "1", PerspectiveInstaller.ABOUT_SERVICE_KEY);
+		check(export == 1500, "halfway between the last entry and About, got " + export);
+		rows.add(new PerspectiveInstaller.MenuRow("4", "action", "1", PerspectiveInstaller.CONFIG_EXPORT_SERVICE_KEY, export));
+		final int importOrder = PerspectiveInstaller.orderBefore(rows, "1", PerspectiveInstaller.ABOUT_SERVICE_KEY);
+		check(importOrder > export && importOrder < 2000, "import between export and About, got " + importOrder);
+		check(PerspectiveInstaller.orderBefore(rows, "9", PerspectiveInstaller.ABOUT_SERVICE_KEY) == -1, "no About in that section: -1");
+		final java.util.List<PerspectiveInstaller.MenuRow> tight = new java.util.ArrayList<PerspectiveInstaller.MenuRow>();
+		tight.add(new PerspectiveInstaller.MenuRow("2", "action", "1", "x@A", 1999));
+		tight.add(new PerspectiveInstaller.MenuRow("3", "action", "1", PerspectiveInstaller.ABOUT_SERVICE_KEY, 2000));
+		check(PerspectiveInstaller.orderBefore(tight, "1", PerspectiveInstaller.ABOUT_SERVICE_KEY) == -1, "no room before About: -1 (the entry then goes at the end)");
 	}
 
 	private static void walk(final JsonNode pNodes, final Path pWebapp)

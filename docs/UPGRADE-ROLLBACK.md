@@ -3,6 +3,36 @@
 This runbook says what the code really does when a new build replaces an old one, and what to do before and
 after. It does not replace a repository backup.
 
+## From 1.6.0 to 1.7.0
+
+### What changes for the operator
+
+**The data model**: nothing. Replace the war as a unit and restart Tomcat, as for every release.
+
+**Two screens move configuration between environments.** "Export for another environment" and "Import from another environment"
+(Actions menu of the Connector and Mapping tables, and two entries the start adds to the last section of an existing
+`DataConnector` perspective, kernel line `entries added to its last section`). They move the configuration of every module that
+registers a promotion provider (`docs/PROMOTION.md`): Connectors itself, and the data catalog from 1.8.0 and the Layout Designer
+from 1.34.0 when they are installed. MANAGE right of Connectors; each module asks for its own right.
+
+**A new option**: `-Debx.connectors.promotion=false` keeps Connectors from registering its provider (MBean
+`com.on.ebx.promotion:type=Provider,module=ebx-connectors`). Nothing else is new on the command line.
+
+**The configuration import of REST and MCP** keeps updating existing connections; its dry run no longer logs an error with a stack
+trace, and it refuses before writing a flow whose connection is neither in the document nor in the environment.
+
+### Before the first start of 1.7.0
+
+1. Stop the schedules and Tomcat; keep the 1.6.0 war with its libraries (the rollback).
+2. Replace the war as a unit (or `tools/install.sh` on a FastTrack workspace), restart Tomcat.
+3. `tools/smoke.sh` with `EXPECT_VERSION=1.7.0`; read `GET /v1/status`: `version.version` `1.7.0`.
+
+### Rolling back from 1.7.0 to 1.6.0
+
+Nothing in the data of the module depends on 1.7.0. Stop the schedules and Tomcat, put the 1.6.0 war back whole with its
+libraries, start. The two perspective entries stay and name services 1.6.0 does not have (`No service with key
+'ebx-connectors@ConfigExport' could be found` at each display of the menu): delete them from the perspective's menu.
+
 ## From 1.5.1 to 1.6.0
 
 ### What changes for the operator

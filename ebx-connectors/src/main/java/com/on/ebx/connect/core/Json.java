@@ -55,6 +55,19 @@ public final class Json
 		}
 	}
 
+	/** {@link #write} indented, for a file a person reads and compares (a configuration export). */
+	public static String writePretty(final JsonNode pNode)
+	{
+		try
+		{
+			return pNode == null ? "null" : Json.MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(pNode);
+		}
+		catch (final Exception ex)
+		{
+			return String.valueOf(pNode);
+		}
+	}
+
 	/**
 	 * {@link #write} for JSON that becomes script source in a page (an inline script, {@code addJS}): the HTML
 	 * parser ends a script element at the first {@code </script} whatever the JavaScript around it, so a remote

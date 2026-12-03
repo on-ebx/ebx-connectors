@@ -82,6 +82,49 @@ table not found, link field or keys of a sub-object missing), `MappingRule/sourc
 (the EBX side of the rule is not a field of the table), `MappingInput/expression` (a `${./Group/field}`
 does not exist in the table).
 
+### 2.2 Moving the configuration to another environment
+
+To take a flow, a connection and its flows, a catalog source or a record form from development to test or production,
+use the two screens of the Actions menu of the **Connector** and **Mapping** tables (also in the perspective, section
+Administration). They need the MANAGE right of Connectors, and each module asks for its own right (an administrator for
+the Layout Designer).
+
+The screens move the configuration of **every accelerator module that offers it** on the instance (contract
+`ebx-promotion.provider`, `docs/PROMOTION.md`): Connectors (connections and flows), the Data Catalog and the Layout
+Designer (record forms, explorers, home pages) when they are installed. One file holds one part per module.
+
+- **Export for another environment**: the screen lists each module with what it offers, with a filter. Tick a connection
+  to take it with all its flows, or open it and tick single flows (a flow comes with its sub-object mappings); tick the
+  items of the other modules the same way, or the whole configuration; then *Prepare the file* and *Download the file*.
+  Rows selected in the Connector or Mapping table before opening the screen come ticked (a sub-object mapping stands for
+  its flow). **Include what the chosen items depend on** (on by default) adds, in any module, what they need: a flow its
+  connection, a catalog source its flows, a home page the explorers its blocks open. **Secrets are never in the file**:
+  the screen lists, per item, the secrets set here (password, API key, secret properties), which the other environment
+  will ask for.
+- **Import from another environment**: choose the file (or paste its text) and click *Check*. Each module checks its own
+  part, writing nothing, and the screen shows, per module and per item, what the import will do (*Created*, *Updated*,
+  *Unchanged*, *Kept as it is*, *Refused*), the dataspaces the file names and whether each exists here, and the items that
+  will be created without their secrets. Change a dataspace if the other environment names it differently (blank makes a
+  flow generic), check again, then click *Import*. The import uses exactly the text and choices that were checked; if
+  either changed, it checks again instead.
+- The parts are imported one after the other: Connectors, then the Data Catalog, then the Layout Designer, so that what an
+  item needs exists before it. **Each part is all or nothing, and the import stops at the first part that fails**: the
+  parts before it are written, the ones after it are not run. A part for a module not installed here is shown and left
+  out.
+- **Items that already exist here and differ are kept as they are by default** where a module allows it: a connection
+  keeps the URL, user and properties of this environment. Choose *Update them from the file* to overwrite them (secrets
+  already set are still kept). An item identical to the file is *Unchanged* and not written.
+- Items are found by name, never by number: a flow by its label (two flows with the same label cannot be exported), a
+  record form by data model and table, an explorer by data model, table and label. Importing the same file twice changes
+  nothing the second time.
+- A flow whose connection is neither in the file nor in this environment stops the Connectors part: nothing of it is
+  written.
+
+A file of the Connectors-only export of 1.6 is still read, as the Connectors part. The Connectors document alone is read
+and written by `GET` / `POST /rest/v1/config` and by the MCP tools `connectors_config_export` and
+`connectors_config_import` (section 12.2), for a pipeline. The REST and MCP import keep their earlier behaviour: they
+update existing connections.
+
 ## 3. Connectors
 
 ### 3.1 Creating or configuring a connector

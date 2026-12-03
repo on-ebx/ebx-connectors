@@ -82,6 +82,51 @@ formulaires : `Mapping/tablePath` (dataset et table introuvables, champ de lien 
 absents), `MappingRule/sourcePath` et `targetPath` (le côté EBX de la règle n'est pas un champ de la
 table), `MappingInput/expression` (un `${./Groupe/champ}` n'existe pas dans la table).
 
+### 2.2 Passer la configuration à un autre environnement
+
+Pour emmener un flux, une connexion et ses flux, une source du catalogue ou une fiche du développement vers la recette ou
+la production, utilisez les deux écrans du menu Actions des tables **Connector** et **Mapping** (aussi dans la
+perspective, section Administration). Ils demandent le droit MANAGE de Connectors, et chaque module demande son propre
+droit (administrateur pour le Layout Designer).
+
+Les écrans déplacent la configuration de **chaque module accélérateur qui l'offre** sur l'instance (contrat
+`ebx-promotion.provider`, `docs/PROMOTION.md`) : Connectors (connexions et flux), le Data Catalog et le Layout Designer
+(fiches, explorateurs, pages d'accueil) quand ils sont installés. Un fichier contient une partie par module.
+
+- **Exporter vers un autre environnement** : l'écran liste chaque module avec ce qu'il offre, avec un filtre. Cochez une
+  connexion pour la prendre avec tous ses flux, ou ouvrez-la et cochez des flux à l'unité (un flux vient avec ses mappings
+  de sous-objet) ; cochez de même les éléments des autres modules, ou toute la configuration ; puis *Préparer le fichier*
+  et *Télécharger le fichier*. Les lignes sélectionnées dans la table Connector ou Mapping avant d'ouvrir l'écran arrivent
+  cochées (un mapping de sous-objet vaut pour son flux). **Inclure ce dont dépendent les éléments choisis** (coché par
+  défaut) ajoute, dans tout module, ce qui leur est nécessaire : à un flux sa connexion, à une source du catalogue ses
+  flux, à une page d'accueil les explorateurs qu'ouvrent ses blocs. **Les secrets ne sont jamais dans le fichier** :
+  l'écran liste, par élément, les secrets renseignés ici (mot de passe, clé d'API, propriétés secrètes), que l'autre
+  environnement demandera.
+- **Importer depuis un autre environnement** : choisissez le fichier (ou collez son texte) et cliquez sur *Vérifier*.
+  Chaque module vérifie sa partie sans rien écrire, et l'écran montre, par module et par élément, ce que fera l'import
+  (*Créé*, *Mis à jour*, *Inchangé*, *Gardé tel quel*, *Refusé*), les espaces de données que nomme le fichier et si
+  chacun existe ici, et les éléments qui seront créés sans leurs secrets. Changez un espace de données si l'autre
+  environnement le nomme autrement (vide : flux générique), vérifiez de nouveau, puis cliquez sur *Importer*. L'import
+  utilise exactement le texte et les choix vérifiés ; si l'un d'eux a changé, il vérifie de nouveau à la place.
+- Les parties sont importées l'une après l'autre : Connectors, puis le Data Catalog, puis le Layout Designer, pour que ce
+  dont un élément a besoin existe avant lui. **Chaque partie est tout ou rien, et l'import s'arrête à la première partie
+  en échec** : les parties d'avant sont écrites, celles d'après ne sont pas lancées. Une partie pour un module absent ici
+  est affichée et laissée de côté.
+- **Les éléments qui existent déjà ici et diffèrent sont gardés tels quels par défaut** là où un module le permet : une
+  connexion garde l'URL, l'utilisateur et les propriétés de cet environnement. Choisissez *Les mettre à jour depuis le
+  fichier* pour les écraser (les secrets déjà renseignés restent). Un élément identique au fichier est *Inchangé* et
+  n'est pas écrit.
+- Les éléments sont retrouvés par leur nom, jamais par numéro : un flux par son libellé (deux flux de même libellé ne
+  peuvent pas être exportés), une fiche par modèle de données et table, un explorateur par modèle, table et libellé.
+  Importer deux fois le même fichier ne change rien la seconde fois.
+- Un flux dont la connexion n'est ni dans le fichier ni dans cet environnement arrête la partie Connectors : rien n'en
+  est écrit.
+
+Un fichier de l'export Connectors seul de la 1.6 est toujours lu, comme partie Connectors. Le document Connectors seul est
+lu et écrit par `GET` / `POST /rest/v1/config` et par les outils MCP `connectors_config_export` et
+`connectors_config_import` (section 12.2), pour un pipeline. L'import REST et MCP garde son comportement : il met à jour
+les connexions existantes.
+
 ## 3. Connecteurs
 
 ### 3.1 Créer ou configurer un connecteur

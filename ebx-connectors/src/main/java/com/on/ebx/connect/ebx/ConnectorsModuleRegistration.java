@@ -89,6 +89,15 @@ public final class ConnectorsModuleRegistration extends ModuleRegistrationListen
 		{
 			log.warn("[connectors] in-JVM contract not registered: " + ex.getCause());
 		}
+		// the promotion provider (docs/PROMOTION.md): this module's connections and flows, offered to the promotion screens
+		try
+		{
+			com.on.ebx.connect.ebx.promotion.ConnectorsPromotionProvider.register();
+		}
+		catch (final IllegalStateException ex)
+		{
+			log.warn("[connectors] promotion provider not registered: " + ex.getCause());
+		}
 		// audit C-07 (lot L8): table triggers queue their sends; this sender writes the queue and sends after the user's commit.
 		// Rows left PENDING by a stop or a crash are taken by its first pass.
 		{
@@ -156,6 +165,7 @@ public final class ConnectorsModuleRegistration extends ModuleRegistrationListen
 		{
 			com.on.ebx.connect.ebx.rest.InJvmMcp.unregister();
 			com.on.ebx.connect.ebx.contract.InJvmContract.unregister();
+			com.on.ebx.connect.ebx.promotion.ConnectorsPromotionProvider.unregister();
 			ConnectorsInstaller.forgetInstallSession();
 			// Running imports are asked to stop at their next batch boundary, where they write their own
 			// final state; the executors are then stopped and waited for.
@@ -202,6 +212,9 @@ public final class ConnectorsModuleRegistration extends ModuleRegistrationListen
 		pContext.registerServiceGroup(SERVICE_GROUP, groupLabel, groupDescription);
 		pContext.registerUserService(new ConnectorSyncServiceDeclaration(pContext.getModuleName()));
 		pContext.registerUserService(new OpenApiImportServiceDeclaration(pContext.getModuleName()));
+		pContext.registerUserService(new com.on.ebx.connect.ebx.ui.ConfigExportOnTableDeclaration(pContext.getModuleName()));
+		pContext.registerUserService(new com.on.ebx.connect.ebx.ui.ConfigExportOnRecordDeclaration(pContext.getModuleName()));
+		pContext.registerUserService(new com.on.ebx.connect.ebx.ui.ConfigImportDeclaration(pContext.getModuleName()));
 		pContext.registerUserService(new ConflictManagerServiceDeclaration(pContext.getModuleName()));
 		pContext.registerUserService(new ConflictManagerOnTableDeclaration(pContext.getModuleName()));
 		pContext.registerUserService(new ConflictManagerOnRecordDeclaration(pContext.getModuleName()));

@@ -174,6 +174,46 @@ in the validation report of the Connectors dataset and on the forms: <code>Mappi
 table not found, link field or keys of a sub-object missing), <code>MappingRule/sourcePath</code> and <code>targetPath</code>
 (the EBX side of the rule is not a field of the table), <code>MappingInput/expression</code> (a <code>${./Group/field}</code>
 does not exist in the table).</p>
+<h3 id="22-moving-the-configuration-to-another-environment">2.2 Moving the configuration to another environment</h3>
+<p>To take a flow, a connection and its flows, a catalog source or a record form from development to test or production,
+use the two screens of the Actions menu of the <strong>Connector</strong> and <strong>Mapping</strong> tables (also in the perspective, section
+Administration). They need the MANAGE right of Connectors, and each module asks for its own right (an administrator for
+the Layout Designer).</p>
+<p>The screens move the configuration of <strong>every accelerator module that offers it</strong> on the instance (contract
+<code>ebx-promotion.provider</code>, <code>docs/PROMOTION.md</code>): Connectors (connections and flows), the Data Catalog and the Layout
+Designer (record forms, explorers, home pages) when they are installed. One file holds one part per module.</p>
+<ul>
+<li><strong>Export for another environment</strong>: the screen lists each module with what it offers, with a filter. Tick a connection
+  to take it with all its flows, or open it and tick single flows (a flow comes with its sub-object mappings); tick the
+  items of the other modules the same way, or the whole configuration; then <em>Prepare the file</em> and <em>Download the file</em>.
+  Rows selected in the Connector or Mapping table before opening the screen come ticked (a sub-object mapping stands for
+  its flow). <strong>Include what the chosen items depend on</strong> (on by default) adds, in any module, what they need: a flow its
+  connection, a catalog source its flows, a home page the explorers its blocks open. <strong>Secrets are never in the file</strong>:
+  the screen lists, per item, the secrets set here (password, API key, secret properties), which the other environment
+  will ask for.</li>
+<li><strong>Import from another environment</strong>: choose the file (or paste its text) and click <em>Check</em>. Each module checks its own
+  part, writing nothing, and the screen shows, per module and per item, what the import will do (<em>Created</em>, <em>Updated</em>,
+  <em>Unchanged</em>, <em>Kept as it is</em>, <em>Refused</em>), the dataspaces the file names and whether each exists here, and the items that
+  will be created without their secrets. Change a dataspace if the other environment names it differently (blank makes a
+  flow generic), check again, then click <em>Import</em>. The import uses exactly the text and choices that were checked; if
+  either changed, it checks again instead.</li>
+<li>The parts are imported one after the other: Connectors, then the Data Catalog, then the Layout Designer, so that what an
+  item needs exists before it. <strong>Each part is all or nothing, and the import stops at the first part that fails</strong>: the
+  parts before it are written, the ones after it are not run. A part for a module not installed here is shown and left
+  out.</li>
+<li><strong>Items that already exist here and differ are kept as they are by default</strong> where a module allows it: a connection
+  keeps the URL, user and properties of this environment. Choose <em>Update them from the file</em> to overwrite them (secrets
+  already set are still kept). An item identical to the file is <em>Unchanged</em> and not written.</li>
+<li>Items are found by name, never by number: a flow by its label (two flows with the same label cannot be exported), a
+  record form by data model and table, an explorer by data model, table and label. Importing the same file twice changes
+  nothing the second time.</li>
+<li>A flow whose connection is neither in the file nor in this environment stops the Connectors part: nothing of it is
+  written.</li>
+</ul>
+<p>A file of the Connectors-only export of 1.6 is still read, as the Connectors part. The Connectors document alone is read
+and written by <code>GET</code> / <code>POST /rest/v1/config</code> and by the MCP tools <code>connectors_config_export</code> and
+<code>connectors_config_import</code> (section 12.2), for a pipeline. The REST and MCP import keep their earlier behaviour: they
+update existing connections.</p>
 <h2 id="3-connectors">3. Connectors</h2>
 <h3 id="31-creating-or-configuring-a-connector">3.1 Creating or configuring a connector</h3>
 <p>Fields of the <code>Connector</code> table:</p>

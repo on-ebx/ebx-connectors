@@ -53,6 +53,14 @@ public final class PerspectiveInstaller
 	static final String RESOURCE = "DataConnector.perspective.json";
 	/** The service of the About page: the menu item that is added to a perspective installed before it existed. */
 	static final String ABOUT_SERVICE_KEY = "ebx-connectors@/WEB-INF/ebx/schemas/Connectors.xsd@About";
+	static final String CONFIG_EXPORT_SERVICE_KEY = "ebx-connectors@ConfigExport";
+	static final String CONFIG_IMPORT_SERVICE_KEY = "ebx-connectors@ConfigImport";
+	/**
+	 * Entries added to a perspective installed before they existed, once each, in this order: the export and import screens go
+	 * just before About when the last section holds it, at the end of the last section otherwise; About at the end.
+	 */
+	static final String[] ADDED_LATER = { PerspectiveInstaller.CONFIG_EXPORT_SERVICE_KEY, PerspectiveInstaller.CONFIG_IMPORT_SERVICE_KEY,
+		PerspectiveInstaller.ABOUT_SERVICE_KEY };
 
 	private static final HomeKey EBX_MANAGER_HOME = HomeKey.forBranchName("ebx-manager");
 	private static final AdaptationName EBX_MANAGER_ROOT = AdaptationName.forName("ebx-manager");
@@ -157,7 +165,7 @@ public final class PerspectiveInstaller
 			final Adaptation existing = home.findAdaptationOrNull(AdaptationName.forName(key));
 			if (existing != null)
 			{
-				PerspectiveInstaller.ensureAbout(home, existing, pSession, pLog, pDefinition);
+				PerspectiveInstaller.ensureAddedLater(home, existing, pSession, pLog, pDefinition);
 				return true;
 			}
 			final int[] count = { 0 };
@@ -306,46 +314,89 @@ public final class PerspectiveInstaller
 		return pValue == null ? null : String.valueOf(pValue);
 	}
 
-	/** Adds the About item to a perspective that has none (see the class comment); logs and gives up on any failure, the perspective stays as it was. */
-	private static void ensureAbout(final AdaptationHome pHome, final Adaptation pPerspective, final Session pSession, final LoggingCategory pLog,
+	/**
+	 * The order that puts an item of {@code pParentId} just before the child opening {@code pServiceKey}: halfway between that child
+	 * and the child before it; -1 when the parent has no such child, or no room is left between the two.
+	 */
+	static int orderBefore(final List<MenuRow> pRows, final String pParentId, final String pServiceKey)
+	{
+		MenuRow target = null;
+		for (final MenuRow row : pRows)
+		{
+			if (pParentId.equals(row.parent) && pServiceKey.equals(row.serviceKey))
+			{
+				target = row;
+			}
+		}
+		if (target == null)
+		{
+			return -1;
+		}
+		int previous = 0;
+		for (final MenuRow row : pRows)
+		{
+			if (pParentId.equals(row.parent) && row.order < target.order && row.order > previous)
+			{
+				previous = row.order;
+			}
+		}
+		final int order = previous + (target.order - previous) / 2;
+		return order > previous && order < target.order ? order : -1;
+	}
+
+	/**
+	 * Adds the entries of {@link #ADDED_LATER} a perspective does not have yet (see the class comment); an entry already opened
+	 * anywhere in the menu is never added twice, and nothing the person changed is moved. Logs and gives up on any failure, the
+	 * perspective stays as it was.
+	 */
+	private static void ensureAddedLater(final AdaptationHome pHome, final Adaptation pPerspective, final Session pSession, final LoggingCategory pLog,
 		final JsonNode pDefinition)
 	{
 		final String key = pDefinition.path("key").asText();
 		try
 		{
-			final JsonNode about = PerspectiveInstaller.findItem(pDefinition.path("items"), PerspectiveInstaller.ABOUT_SERVICE_KEY);
 			final AdaptationTable menuItems = pPerspective.getTable(PerspectiveInstaller.MENU_ITEM_TABLE);
 			final List<MenuRow> rows = PerspectiveInstaller.readRows(menuItems);
-			if (about == null || PerspectiveInstaller.hasService(rows, PerspectiveInstaller.ABOUT_SERVICE_KEY))
-			{
-				pLog.info("[connectors] perspective " + key + " already present, left unchanged");
-				return;
-			}
 			final MenuRow section = PerspectiveInstaller.lastSection(rows);
-			if (section == null)
+			final List<String> added = new ArrayList<String>();
+			for (final String serviceKey : PerspectiveInstaller.ADDED_LATER)
 			{
-				pLog.warn("[connectors] perspective " + key + " has no section: the About entry was not added");
-				return;
-			}
-			final int order = PerspectiveInstaller.orderAfterChildren(rows, section.id);
-			final ProcedureResult result = ProgrammaticService.createForSession(pSession, pHome).execute(new Procedure()
-			{
-				@Override public void execute(final ProcedureContext pContext) throws Exception
+				final JsonNode item = PerspectiveInstaller.findItem(pDefinition.path("items"), serviceKey);
+				if (item == null || PerspectiveInstaller.hasService(rows, serviceKey))
 				{
-					pContext.setAllPrivileges(true);
-					PerspectiveInstaller.createNode(pContext, menuItems, about, section.id, order);
+					continue;
 				}
-			});
-			if (result.hasFailed())
-			{
-				pLog.error("[connectors] perspective " + key + ": the About entry was not added: " + result.getExceptionFullMessage(Locale.ENGLISH));
-				return;
+				if (section == null)
+				{
+					pLog.warn("[connectors] perspective " + key + " has no section: " + serviceKey + " was not added");
+					return;
+				}
+				final int before = serviceKey.equals(PerspectiveInstaller.ABOUT_SERVICE_KEY) ? -1
+					: PerspectiveInstaller.orderBefore(rows, section.id, PerspectiveInstaller.ABOUT_SERVICE_KEY);
+				final int order = before > 0 ? before : PerspectiveInstaller.orderAfterChildren(rows, section.id);
+				final int[] id = new int[1];
+				final ProcedureResult result = ProgrammaticService.createForSession(pSession, pHome).execute(new Procedure()
+				{
+					@Override public void execute(final ProcedureContext pContext) throws Exception
+					{
+						pContext.setAllPrivileges(true);
+						id[0] = PerspectiveInstaller.createNode(pContext, menuItems, item, section.id, order);
+					}
+				});
+				if (result.hasFailed())
+				{
+					pLog.error("[connectors] perspective " + key + ": " + serviceKey + " was not added: " + result.getExceptionFullMessage(Locale.ENGLISH));
+					return;
+				}
+				rows.add(new MenuRow(String.valueOf(id[0]), "action", section.id, serviceKey, order));
+				added.add(item.path("labelEn").asText(serviceKey));
 			}
-			pLog.info("[connectors] perspective " + key + " already present, About entry added at the end of its last section; nothing else changed");
+			pLog.info("[connectors] perspective " + key + " already present" + (added.isEmpty() ? ", left unchanged"
+				: ", entries added to its last section: " + String.join(", ", added) + "; nothing else changed"));
 		}
 		catch (final RuntimeException ex)
 		{
-			pLog.error("[connectors] perspective " + key + ": the About entry was not added: " + ex);
+			pLog.error("[connectors] perspective " + key + ": the entries added in later versions were not added: " + ex);
 		}
 	}
 
