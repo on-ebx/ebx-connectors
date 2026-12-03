@@ -6672,7 +6672,7 @@ screen builds a key on its own and no <code>.js</code> file of the module touche
 <tr>
 <td><code>POST /config</code></td>
 <td><code>dryRun</code> (false); body = export document</td>
-<td><code>ConfigTransfer.importConfig</code> → report</td>
+<td><code>ConfigTransfer.importConfig</code> → report (counts, <code>items</code> one per connection and mapping with <code>action</code> created / updated / kept, <code>secretsToEnter</code>, <code>warnings</code> for a dataset this instance does not serve, <code>notes</code>); a dry run only reads; refused when a mapping's connection is neither in the document nor here</td>
 <td>200; 400 invalid JSON (<code>Invalid JSON: …</code>) or a report <code>error</code></td>
 </tr>
 <tr>

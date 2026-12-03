@@ -314,6 +314,20 @@
       <item id="upgrade-from-1-4-0">From 1.4.0: replace the war with its libraries as a unit and restart Tomcat; the data model is unchanged (no schema change, no new field). On a FastTrack workspace, install with tools/install.sh (its output lists the libraries it replaced). Check GET /ebx-connectors/rest/v1/status: version 1.4.1, requestLimits.jackson.version 2.18.12 and readersCarryTheSetting true. New JVM property: ebx.connectors.json.maxStringLength (optional). Rolling back to 1.4.0 is the previous war with its previous libraries.</item>
     </section>
   </release>
+  <release id="development-preview-2026-12-03-config-promotion" kind="development" status="complete">
+    <title>Moving the configuration to another environment</title>
+    <summary>Two screens take configuration from one environment to another, for every accelerator module that offers it: export to a file, check what the import will do, then import.</summary>
+    <section category="new">
+      <item id="new-config-export-screen">"Export for another environment", in the perspective and in the Actions menu of the Connector and Mapping tables: every connection is listed with its flows, with a filter; tick whole connections or single flows (rows selected in the table come ticked), and download the file. The flows can bring the connections they use. A sub-object mapping brings its whole flow. Secrets are never in the file; the screen lists those the other environment will ask for.</item>
+      <item id="new-config-import-screen">"Import from another environment": the file is first checked, which writes nothing and lists per connection and per flow what will be created, updated or kept, the dataspaces the flows name and the connections that will need their secrets. A dataspace can be changed, or left blank to make a flow generic. The import then uses exactly what was checked.</item>
+    </section>
+    <section category="improved">
+      <item id="improved-config-import-keeps-connections">From the screen, connections that already exist are kept as they are by default (their URL, user and properties belong to the environment); the REST and MCP import still update them.</item>
+      <item id="improved-config-import-dry-run-quiet">A dry run of the configuration import (screen, REST, MCP) only reads: it no longer logs an error with a stack trace at each call.</item>
+      <item id="new-config-promotion-modules">The two screens move the configuration of every accelerator module that offers it, not only Connectors: each module registers a promotion provider (contract ebx-promotion.provider 1.0.0, docs/PROMOTION.md), the export lists what each one offers and writes one file with a part per module, and what the chosen items depend on in any module can come with them. The import checks each part with its module, then imports the parts in order (Connectors, Data Catalog, Layout Designer), each all or nothing, and stops at the first part that fails. An item identical to the file is shown as unchanged and not written. A file of the Connectors-only export is still read.</item>
+      <item id="improved-config-import-missing-connection">An import whose flows use a connection that is neither in the file nor in the environment is refused before anything is written; it used to store the flow without its connection.</item>
+    </section>
+  </release>
   <release id="release-1.4.2" kind="formal" version="1.4.2" sourceTag="v1.4.2" releasedOn="2026-11-12" status="supported">
     <title>ebx-connectors 1.4.2: change data capture closed by default, three surfaces closed with their preview words, wider upgrade snapshot, reproducible jars</title>
     <summary>The Debezium capture joins the preview functions: nothing of it runs until the server administrator adds the word cdc to -Debx.connectors.preview, as for documents, cdcMatching and redshift. Three surfaces that escaped the preview guard are closed (DAMA write-back from the conflict screen, publish=golden, the confidence envelope), the columns that quote a document are under the permission rule, the upgrade snapshot covers 21 of the 27 tables, and the three jars that other repositories consume are built from the packaged commit, with the same bytes each time.</summary>
@@ -387,7 +401,7 @@
       <item id="upgrade-from-1-5-0">From 1.5.0: replace the war and restart Tomcat; the data model is unchanged. New JVM options, both optional: -Debx.connectors.mappingPreview (off unless masked or full) and -Debx.connectors.mappingPreview.nameRules. At the first start the release rows already installed take the status of the notes. UPGRADE-ROLLBACK.md "From 1.5.0 to 1.5.1".</item>
     </section>
   </release>
-  <release id="release-1.6.0" kind="formal" version="1.6.0" sourceTag="v1.6.0" releasedOn="2026-12-03" status="current">
+  <release id="release-1.6.0" kind="formal" version="1.6.0" sourceTag="v1.6.0" releasedOn="2026-12-03" status="supported">
     <title>ebx-connectors 1.6.0: catalog scans read the relations a source declares</title>
     <summary>The catalog scan of a source now writes, on each column, the table and the column it points to when the source declares it: the foreign keys of a database read through JDBC, the foreign keys of an EBX model, the reference fields of Salesforce. The data catalog 1.7.0 stores them and draws them on the model diagram of the source.</summary>
     <section category="new">
@@ -399,6 +413,20 @@
     </section>
     <section category="known-issue">
       <item id="scan-relations-warehouses">The constraints a warehouse declares (Snowflake, Databricks, BigQuery) are not read by the scan: their columns carry neither field.</item>
+    </section>
+  </release>
+  <release id="release-1.7.0" kind="formal" version="1.7.0" sourceTag="v1.7.0" releasedOn="2026-12-03" status="current">
+    <title>ebx-connectors 1.7.0: move configuration to another environment, for every accelerator</title>
+    <summary>Two screens take configuration from one environment to another, a piece at a time: export what you tick to a file, check on the other environment what the import will do, then import. They move connections and flows, and the configuration of every other module that offers it (data catalog 1.8.0, Layout Designer 1.34.0). No data model change.</summary>
+    <section category="new">
+      <item id="promotion-screens">EXPORT FOR ANOTHER ENVIRONMENT, IMPORT FROM ANOTHER ENVIRONMENT. In the Actions menu of the Connector and Mapping tables and in the perspective. The export lists each module with what it offers, with a filter; a ticked connection brings its flows, rows selected in the table come ticked, and what the chosen items depend on in any module can come with them (a flow its connection, a catalog source its flows). The file holds a part per module and never a secret. The import checks each part with its module without writing, shows per item created, updated, unchanged, kept or refused, the dataspaces the file names (each can be changed) and the secrets to enter, then imports the parts in order (Connectors, data catalog, Layout Designer), each all or nothing, stopping at the first that fails. Existing connections are kept as they are unless asked. Items are found by name, never by number; an item identical to the file is not written; an item edited by hand after the export is imported with a warning. A file of the Connectors-only export is still read.</item>
+      <item id="promotion-contract">PROMOTION PROVIDERS. A module offers its configuration by registering an MBean com.on.ebx.promotion:type=Provider,module=&lt;module&gt; (contract ebx-promotion.provider 1.0.0, docs/PROMOTION.md): describe, inventory, export, check and import, called with the user's session. Connectors registers its own; -Debx.connectors.promotion=false turns it off.</item>
+    </section>
+    <section category="improved">
+      <item id="config-import-quiet">The dry run of the configuration import (REST, MCP) only reads: it no longer logs an error with a stack trace at each call; an import whose flows use a connection that is neither in the document nor in the environment is refused before anything is written.</item>
+    </section>
+    <section category="upgrade">
+      <item id="upgrade-from-1-6-0">From 1.6.0: replace the war and restart Tomcat; the data model is unchanged. An existing DataConnector perspective gets the two entries in its last section at the first start. New optional JVM option: -Debx.connectors.promotion=false. UPGRADE-ROLLBACK.md "From 1.6.0 to 1.7.0".</item>
     </section>
   </release>
 </releaseNotes>

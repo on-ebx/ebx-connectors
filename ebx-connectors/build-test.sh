@@ -656,6 +656,15 @@ export JAVA_TOOL_OPTIONS="-Debx.connectors.egress.blockPrivate=false -Debx.conne
 	com.on.ebx.connect.ebx.PerspectiveInstallerTest
 
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" \
+	com.on.ebx.connect.ebx.ConfigPromotionTest
+
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" \
+	com.on.ebx.connect.ebx.promotion.PromotionEnvelopeTest
+
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" \
+	com.on.ebx.connect.ebx.ui.ConfigTransferScreensTest
+
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" \
 	com.on.ebx.connect.ebx.ui.AboutPageTest
 
 "$java_bin" -Debx.connectors.moduleDir="$module_dir" -cp "$test_classes:$main_classes:$classpath" \

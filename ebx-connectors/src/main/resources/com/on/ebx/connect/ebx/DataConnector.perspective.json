@@ -215,6 +215,30 @@
         },
         {
           "type": "action",
+          "labelEn": "Export for another environment",
+          "labelFr": "Exporter vers un autre environnement",
+          "serviceKey": "ebx-connectors@ConfigExport",
+          "parameters": [
+            { "name": "branch", "value": "Connectors" },
+            { "name": "instance", "value": "Connectors" },
+            { "name": "xpath", "value": "/root/Mapping" }
+          ],
+          "iconUrl": "/ebx-connectors/www/common/images/connect/perspective/configexport.svg"
+        },
+        {
+          "type": "action",
+          "labelEn": "Import from another environment",
+          "labelFr": "Importer depuis un autre environnement",
+          "serviceKey": "ebx-connectors@ConfigImport",
+          "parameters": [
+            { "name": "branch", "value": "Connectors" },
+            { "name": "instance", "value": "Connectors" },
+            { "name": "xpath", "value": "/root/Mapping" }
+          ],
+          "iconUrl": "/ebx-connectors/www/common/images/connect/perspective/configimport.svg"
+        },
+        {
+          "type": "action",
           "labelEn": "About",
           "labelFr": "\u00c0 propos",
           "serviceKey": "ebx-connectors@/WEB-INF/ebx/schemas/Connectors.xsd@About",
