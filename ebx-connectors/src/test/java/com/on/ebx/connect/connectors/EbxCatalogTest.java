@@ -105,6 +105,9 @@ public final class EbxCatalogTest
 		final JsonNode country = columns.get(2);
 		check(country.get("nativeType").asText().startsWith("foreignKey -> BGeographies/Geographies/root/Country") && country.has("foreignKey"), "foreign key kept for the lineage: " + country.get("nativeType"));
 		check(columns.get(3).get("nativeType").asText().equals("list<string>"), "multi-valued field: " + columns.get(3).get("nativeType"));
+		// the relation as every scan writes it: the qualified name of the table pointed to; null on a field without foreign key
+		check("Geographies/Geographies/root/Country".equals(country.path("referencedTable").asText(null)), "foreign key as a relation: " + country.get("referencedTable"));
+		check(id.has("referencedTable") && id.get("referencedTable").isNull(), "no foreign key: null, so that one removed from the model is removed from the catalog: " + id);
 		check(!companies.has("readRecipe"), "no read recipe without a connector id");
 
 		// --- read recipe + deduced scan (2026-09-24): only written when the connector passes its own id

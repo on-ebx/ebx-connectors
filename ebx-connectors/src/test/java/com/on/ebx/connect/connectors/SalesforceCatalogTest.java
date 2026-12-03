@@ -109,6 +109,8 @@ public final class SalesforceCatalogTest
 			&& "TIMESTAMP".equals(cols.get("LastModifiedDate").path("dataType").asText()), "address, boolean, datetime");
 		check("string(255)".equals(cols.get("Name").path("nativeType").asText()) && !cols.get("Name").path("nullable").asBoolean(), "native type with length, nillable");
 		check(cols.get("OwnerId").path("remarks").asText().contains("User"), "reference in remarks");
+		check("User".equals(cols.get("OwnerId").path("referencedTable").asText(null)) && "Id".equals(cols.get("OwnerId").path("referencedColumn").asText(null)), "a reference field as a relation: " + cols.get("OwnerId"));
+		check(cols.get("Name").has("referencedTable") && cols.get("Name").get("referencedTable").isNull(), "no reference: null: " + cols.get("Name"));
 		final JsonNode invoice = scan.path("tables").get(1);
 		check(!invoice.has("rowCount") && invoice.path("remarks").asText().contains("custom object"), "no count when COUNT() is refused");
 

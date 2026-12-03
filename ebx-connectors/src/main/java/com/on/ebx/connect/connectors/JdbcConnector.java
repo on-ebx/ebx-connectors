@@ -1163,6 +1163,36 @@ public class JdbcConnector implements Connector
 
 	// ------------------------------------------------------------------ catalog / profile (data catalog feeds)
 
+	/**
+	 * The foreign keys the database declares on a table: column name to {qualified name of the referenced table, referenced
+	 * column}. The referenced table is spelled as {@link TableRef#qualifiedName()} spells a table of this scan (schema, or
+	 * catalog for a driver that uses catalogs as schemas, then the name). A column in two foreign keys keeps the first one.
+	 */
+	private Map<String, String[]> importedKeys(final DatabaseMetaData pMeta, final TableRef pTable) throws SQLException
+	{
+		final Map<String, String[]> out = new LinkedHashMap<String, String[]>();
+		final ResultSet rs = pMeta.getImportedKeys(this.usesCatalogMetadata() ? pTable.schema : null, this.usesCatalogMetadata() ? null : pTable.schema, pTable.name);
+		try
+		{
+			while (rs.next())
+			{
+				final String column = rs.getString("FKCOLUMN_NAME");
+				final String targetTable = rs.getString("PKTABLE_NAME");
+				if (column == null || targetTable == null || out.containsKey(column))
+				{
+					continue;
+				}
+				final String targetSchema = this.usesCatalogMetadata() ? rs.getString("PKTABLE_CAT") : rs.getString("PKTABLE_SCHEM");
+				out.put(column, new String[] { new TableRef(targetSchema, targetTable, "TABLE", null).qualifiedName(), rs.getString("PKCOLUMN_NAME") });
+			}
+		}
+		finally
+		{
+			rs.close();
+		}
+		return out;
+	}
+
 	/** One inventoried table: what {@code catalog} emits and {@code profile} iterates. */
 	private static final class TableRef
 	{
@@ -1290,7 +1320,14 @@ public class JdbcConnector implements Connector
 	/**
 	 * {@code catalog}: {@code {source, scannedAt, count, tables:[{source, assetKey, qualifiedName, schema, name, kind,
 	 * remarks, rowCount?, scannedAt, columns:[{columnKey, name, position, dataType, nativeType, nullable, primaryKey,
-	 * remarks, scannedAt}]}]}}. Keys: {@code assetKey = source:qualifiedName}, {@code columnKey = assetKey.column}.
+	 * referencedTable, referencedColumn, remarks, scannedAt}]}]}}. Keys: {@code assetKey = source:qualifiedName},
+	 * {@code columnKey = assetKey.column}.
+	 * <p>
+	 * {@code referencedTable} / {@code referencedColumn}: the foreign key the database declares on the column
+	 * ({@code DatabaseMetaData.getImportedKeys}): the qualified name of the table it points to, spelled as this scan spells a
+	 * table, and the column there. Both are written for every column of a table, null when the column has no foreign key, so
+	 * that a key dropped at the source is dropped in the catalog. A driver that cannot list foreign keys (it throws, as some
+	 * big-data drivers do) leaves both fields out for the rest of the scan: the catalog then keeps what it holds.
 	 */
     /** Optional vendor metadata, separate from the catalog's locally curated values. */
     protected void enrichCatalogTable(Connection connection,String schema,String table,ObjectNode item,Map<String,String> inputs) throws SQLException {}
@@ -1305,6 +1342,8 @@ public class JdbcConnector implements Connector
 		out.put("scannedAt", scannedAt);
 		final ArrayNode tables = out.putArray("tables");
 		final DatabaseMetaData meta = pConnection.getMetaData();
+		// whether this driver lists the foreign keys of a table: asked table by table until it once says it cannot
+		boolean relations = true;
 		for (final TableRef table : this.tablesOf(pConnection, this.schemasToScan(pConnection, pInputs), pInputs))
 		{
 			final ObjectNode t = tables.addObject();
@@ -1331,6 +1370,18 @@ public class JdbcConnector implements Connector
 					pk.close();
 				}
 			}
+			Map<String, String[]> references = null;
+			if (relations && "TABLE".equals(table.kind))
+			{
+				try
+				{
+					references = this.importedKeys(meta, table);
+				}
+				catch (final SQLException | RuntimeException unsupported)
+				{
+					relations = false;
+				}
+			}
 			final ArrayNode columns = t.putArray("columns");
 			final ResultSet rs = meta.getColumns(this.usesCatalogMetadata() ? table.schema : null,
 				this.usesCatalogMetadata() ? null : table.schema, table.name, "%");
@@ -1352,6 +1403,12 @@ public class JdbcConnector implements Connector
 					c.put("nativeType", typeName + (sized ? "(" + size + (digits > 0 ? "," + digits : "") + ")" : ""));
 					c.put("nullable", rs.getInt("NULLABLE") != DatabaseMetaData.columnNoNulls);
 					c.put("primaryKey", keys.contains(name));
+					if (references != null)
+					{
+						final String[] reference = references.get(name);
+						c.put("referencedTable", reference == null ? null : reference[0]);
+						c.put("referencedColumn", reference == null ? null : reference[1]);
+					}
 					if (rs.getString("REMARKS") != null && !rs.getString("REMARKS").trim().isEmpty()) c.put("remarks", rs.getString("REMARKS").trim());
 					c.put("scannedAt", scannedAt);
 				}

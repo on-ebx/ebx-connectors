@@ -239,8 +239,13 @@ public final class MappingEngine
 	/** Explicit provider absence may clear only these source-owned label values, never curated tags/sensitivity. */
 	static boolean allowsSourceLabelClear(final String table, final String field)
 	{
-		return ("/root/Asset".equals(table) || "/root/Column".equals(table))
-			&& ("./sourceRetention".equals(normalise(field)) || "./sourceSensitivity".equals(normalise(field)));
+		if (("/root/Asset".equals(table) || "/root/Column".equals(table))
+			&& ("./sourceRetention".equals(normalise(field)) || "./sourceSensitivity".equals(normalise(field))))
+		{
+			return true;
+		}
+		// the foreign key of a column, as the scan found it: one dropped at the source is dropped in the catalog
+		return "/root/Column".equals(table) && ("./referencedTable".equals(normalise(field)) || "./referencedColumn".equals(normalise(field)));
 	}
 
 	/**

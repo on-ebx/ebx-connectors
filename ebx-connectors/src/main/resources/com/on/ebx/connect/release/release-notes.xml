@@ -371,7 +371,7 @@
       <item id="upgrade-from-1-4-2">From 1.4.2: replace the war and restart Tomcat; the data model is unchanged and no JVM option is new. After the start: two more connection cards (Cloudera Hive, Cloudera Impala); the installer's lines in the kernel log (an alert on [connectors] ERROR lines can now fire for an installation that fails); a dateTime field fed from a JDBC timestamp on a whole minute, empty until now, is filled at the next run of its flow. A stored watermark without seconds still compares. The classes of on-ebx-agent.jar and on-ebx-mapping.jar are unchanged: the Factory may keep the jars of 1.4.2. Check GET /v1/status: version 1.5.0.</item>
     </section>
   </release>
-  <release id="release-1.5.1" kind="formal" version="1.5.1" sourceTag="v1.5.1" releasedOn="2026-12-01" status="current">
+  <release id="release-1.5.1" kind="formal" version="1.5.1" sourceTag="v1.5.1" releasedOn="2026-12-01" status="supported">
     <title>ebx-connectors 1.5.1: sample rows on the Mapping form (closed by default), a real Snowflake connection test, the release notes page in order</title>
     <summary>The Mapping form can show the first records of the mapping's table, read with the user's own session and masked from the data catalog's classification; it is closed until an administrator opens it. The Snowflake connection test signs in and runs one query. The release notes page shows each release with the status its notes give, newest first, with dates written as dates. No data model change.</summary>
     <section category="new">
@@ -385,6 +385,20 @@
     </section>
     <section category="upgrade">
       <item id="upgrade-from-1-5-0">From 1.5.0: replace the war and restart Tomcat; the data model is unchanged. New JVM options, both optional: -Debx.connectors.mappingPreview (off unless masked or full) and -Debx.connectors.mappingPreview.nameRules. At the first start the release rows already installed take the status of the notes. UPGRADE-ROLLBACK.md "From 1.5.0 to 1.5.1".</item>
+    </section>
+  </release>
+  <release id="release-1.6.0" kind="formal" version="1.6.0" sourceTag="v1.6.0" releasedOn="2026-12-03" status="current">
+    <title>ebx-connectors 1.6.0: catalog scans read the relations a source declares</title>
+    <summary>The catalog scan of a source now writes, on each column, the table and the column it points to when the source declares it: the foreign keys of a database read through JDBC, the foreign keys of an EBX model, the reference fields of Salesforce. The data catalog 1.7.0 stores them and draws them on the model diagram of the source.</summary>
+    <section category="new">
+      <item id="scan-relations">RELATIONS IN THE CATALOG SCAN. A column of a scan document may carry referencedTable (the qualified name of the table it points to, spelled as the scan spells a table; several targets separated by commas) and referencedColumn. A database read through JDBC: the foreign keys it declares, to another schema, to the table itself and on several columns included; a driver that cannot list foreign keys leaves both fields out. An EBX repository: the foreign keys of the model. Salesforce: the objects a reference field points to. A column without relation carries null, so that a relation removed at the source is removed by the mapping at the next scan.</item>
+      <item id="scan-relations-clear">A scan may clear referencedTable and referencedColumn of a catalog column with an explicit null, as it already may for the two source labels; no other field of the catalog is cleared that way.</item>
+    </section>
+    <section category="upgrade">
+      <item id="upgrade-from-1-5-1">From 1.5.1: replace the war and restart Tomcat; the data model of the module is unchanged and no option is added. The two fields are read by the data catalog from its version 1.7.0, which adds the rules to its column flows at its first start; with an earlier data catalog the scan document carries two fields no rule reads. Run the scan of each source once to fill the relations.</item>
+    </section>
+    <section category="known-issue">
+      <item id="scan-relations-warehouses">The constraints a warehouse declares (Snowflake, Databricks, BigQuery) are not read by the scan: their columns carry neither field.</item>
     </section>
   </release>
 </releaseNotes>
