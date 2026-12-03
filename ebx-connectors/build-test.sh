@@ -679,6 +679,10 @@ export JAVA_TOOL_OPTIONS="-Debx.connectors.egress.blockPrivate=false -Debx.conne
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" \
 	com.on.ebx.connect.connectors.JdbcTimestampTextTest
 
+# the catalog scan of a database reads its declared foreign keys (referencedTable / referencedColumn), on a real H2
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" \
+	com.on.ebx.connect.connectors.JdbcCatalogRelationsTest
+
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" \
 	com.on.ebx.connect.ebx.ui.ReleaseOrderTest
 

@@ -203,6 +203,22 @@ final class SalesforceCatalog
 						}
 					}
 					c.put("remarks", remarks.toString());
+					// a reference field as every scan writes a relation: the object(s) it points to, and their key
+					if (refs.isArray() && refs.size() > 0)
+					{
+						final StringBuilder targets = new StringBuilder();
+						for (int i = 0; i < refs.size() && i < 4; i++)
+						{
+							targets.append(i == 0 ? "" : ", ").append(refs.get(i).asText());
+						}
+						c.put("referencedTable", targets.toString());
+						c.put("referencedColumn", "Id");
+					}
+					else
+					{
+						c.putNull("referencedTable");
+						c.putNull("referencedColumn");
+					}
 					c.put("scannedAt", scannedAt);
 					if (!"address".equalsIgnoreCase(type) && !"location".equalsIgnoreCase(type))
 					{

@@ -3,6 +3,27 @@
 This runbook says what the code really does when a new build replaces an old one, and what to do before and
 after. It does not replace a repository backup.
 
+## From 1.5.1 to 1.6.0
+
+### What changes for the operator
+
+**The data model**: nothing. Replace the war as a unit and restart Tomcat, as for every release. No option is added.
+
+**The catalog scan writes relations.** The scan document of a source now carries, on each column, `referencedTable` and `referencedColumn`: the table and the column it points to when the source declares it (the foreign keys of a database read through JDBC, the foreign keys of an EBX model, the reference fields of Salesforce), `null` when it declares none. The data catalog reads them from its version 1.7.0, which adds the two rules to the column flow of each source at its first start; with an earlier data catalog nothing reads them and nothing changes.
+
+**A scan may clear the two fields.** An explicit `null` in the scan document empties `referencedTable` and `referencedColumn` of a catalog column, so that a foreign key dropped at the source disappears at the next scan. No other field is cleared that way.
+
+### Before the first start of 1.6.0
+
+1. Stop the schedules and Tomcat; keep the 1.5.1 war with its libraries (the rollback).
+2. Replace the war as a unit (or `tools/install.sh` on a FastTrack workspace), restart Tomcat.
+3. `tools/smoke.sh` with `EXPECT_VERSION=1.6.0`; read `GET /v1/status`: `version.version` `1.6.0`.
+4. With the data catalog 1.7.0: run the catalog scan of each source once to fill the relations.
+
+### Rolling back from 1.6.0 to 1.5.1
+
+Nothing in the data of the module depends on 1.6.0 (no model change). Stop the schedules and Tomcat, put the 1.5.1 war back whole with its libraries, start. The relations already written in the data catalog stay; a scan made with 1.5.1 no longer writes them and no longer clears them.
+
 ## From 1.5.0 to 1.5.1
 
 ### What changes for the operator

@@ -352,6 +352,22 @@ final class EbxCatalog
 			final ArrayNode columns = table.putArray("columns");
 			final int[] position = { 0 };
 			EbxCatalog.walkFields(meta.get("fields"), pk, columns, source + ":" + qualified, scannedAt, position);
+			// the foreign keys of the model, as every scan writes a relation: the qualified name of the table the field points to
+			// (null: no foreign key, so that one removed from the model is removed from the catalog). The column it points to is
+			// the key of that table, which only its own description knows: left to the catalog.
+			for (final JsonNode column : columns)
+			{
+				final JsonNode fk = column.get("foreignKey");
+				final String targetPath = fk != null && fk.isObject() ? fk.path("tablePath").asText("") : "";
+				if (targetPath.isEmpty())
+				{
+					((ObjectNode) column).putNull("referencedTable");
+					continue;
+				}
+				final String targetDataspace = fk.path("dataspace").asText("").isEmpty() ? t[0] : this.bare(fk.get("dataspace").asText());
+				final String targetDataset = fk.path("dataset").asText("").isEmpty() ? t[1] : fk.get("dataset").asText();
+				((ObjectNode) column).put("referencedTable", targetDataspace + "/" + targetDataset + targetPath);
+			}
 			return table;
 		}
 	}
