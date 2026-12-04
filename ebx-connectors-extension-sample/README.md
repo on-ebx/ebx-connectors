@@ -8,11 +8,25 @@ shows how to add a connector type from a separate jar.
   operations, `geocode` and `reverse`.
 - `src/main/resources/META-INF/services/com.on.ebx.connect.spi.Connector`: the registration file,
   one class name per line. The module loads it with `java.util.ServiceLoader` at startup.
-- `lib/ebx-connectors-spi.jar`: the compile-time contract (interface `Connector`, `ConnectorConfig`,
+- `ebx-connectors-spi.jar`: the compile-time contract (interface `Connector`, `ConnectorConfig`,
   `ConnectorContext`, `Operation`, `FieldInfo`, `ConnectorException`, helpers `AbstractRestConnector`,
-  `HttpJsonClient`, `Json`). Built by `ebx-connectors/build-spi.sh`; the sources jar is next to it.
-- `build.sh`: compiles against the SPI jar, the EBX API jar (`ebx.jar` of a standard installation or `ebx-lib.jar` of FastTrack) and Jackson (the copies of `ebx-connectors/runtime-libs/` when this folder sits beside it, else those of the server `lib` folder),
+  `HttpJsonClient`, `Json`). It is a build output, not in git: `ebx-connectors/build-spi.sh` writes it to
+  `ebx-connectors/dist/` (with its sources jar), and every release zip carries it as `jars/ebx-connectors-spi.jar`.
+- `build.sh`: compiles against the SPI jar (`lib/ebx-connectors-spi.jar` when present, else `../ebx-connectors/dist/ebx-connectors-spi.jar`), the EBX API jar (`ebx.jar` of a standard installation or `ebx-lib.jar` of FastTrack) and Jackson (the copies of `ebx-connectors/runtime-libs/` when this folder sits beside it, else those of the server `lib` folder),
   and produces `target/ebx-connectors-extension-sample.jar`.
+
+## Opening it in Eclipse
+
+Import this folder as an existing project from a clone of the whole repository: it compiles at once, with nothing
+to build first. Its `.project` links two folders of the module beside it: `connectors-spi-src`
+(`../ebx-connectors/src/main/java`, filtered to the files `build-spi.sh` packs, so the editor sees the same contract
+as the jar) and `connectors-runtime-libs` (`../ebx-connectors/runtime-libs`, for the Jackson 2.18.12 jars the module
+ships). The EBX API comes from the FastTrack project `ebx-ps-fasttrack-server`, as before.
+`tools/check_eclipse_classpath.sh` (run by the repository's `build-test.sh`) fails when that filter and `build-spi.sh`
+drift apart.
+
+A copy of this project outside the repository has no `../ebx-connectors` folder: put `ebx-connectors-spi.jar` (from a
+release zip) in `lib/`, and in the Java Build Path replace the linked folders by that jar and the three Jackson jars.
 
 ## Deploying
 
