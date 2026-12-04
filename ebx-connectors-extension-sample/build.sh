@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 # Compiles the extension against ebx-connectors-spi.jar and packages it with its META-INF/services file.
-# Usage: ./build.sh [path/to/ebx-connectors-spi.jar]   (default: lib/ebx-connectors-spi.jar)
+# Usage: ./build.sh [path/to/ebx-connectors-spi.jar]
+#   default: lib/ebx-connectors-spi.jar when present (a copy outside this repository), else ../ebx-connectors/dist/ebx-connectors-spi.jar
+#   (written by ebx-connectors/build-spi.sh; the jar is a build output and is not in git)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SPI="${1:-$HERE/lib/ebx-connectors-spi.jar}"
+SPI="${1:-}"
+if [[ -z "$SPI" ]]; then
+	SPI="$HERE/lib/ebx-connectors-spi.jar"
+	[[ -f "$SPI" ]] || SPI="$HERE/../ebx-connectors/dist/ebx-connectors-spi.jar"
+fi
 FASTTRACK_DIR="$(cd "$HERE/../.." && pwd)"
 LB="${EBX_LIB_DIR:-$FASTTRACK_DIR/ebx-ps-fasttrack-server/lib}" # EBX + Jackson runtime jars
 
 if [[ ! -f "$SPI" ]]; then
-	printf 'Missing connector SPI jar: %s\n' "$SPI" >&2
+	printf 'Missing connector SPI jar: %s (run ebx-connectors/build-spi.sh, or take jars/ebx-connectors-spi.jar from a release zip)\n' "$SPI" >&2
 	exit 2
 fi
 # the EBX API jar: ebx.jar on a standard ON EBX installation, ebx-lib.jar on a FastTrack one (same bytes) - audit X3-07

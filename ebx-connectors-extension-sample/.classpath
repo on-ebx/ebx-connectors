@@ -2,8 +2,11 @@
 <classpath>
 	<classpathentry kind="src" path="src/main/java"/>
 	<classpathentry kind="src" path="src/main/resources" excluding="**/*.java"/>
+	<classpathentry kind="src" path="connectors-spi-src" including="com/on/ebx/connect/spi/*.java|com/on/ebx/connect/core/AbstractRestConnector.java|com/on/ebx/connect/core/AwsCredentials.java|com/on/ebx/connect/core/AwsSigV4.java|com/on/ebx/connect/core/Egress.java|com/on/ebx/connect/core/Hashing.java|com/on/ebx/connect/core/HttpExchangeStats.java|com/on/ebx/connect/core/HttpJsonClient.java|com/on/ebx/connect/core/HttpRetryPolicy.java|com/on/ebx/connect/core/Json.java|com/on/ebx/connect/core/Jwt.java|com/on/ebx/connect/core/OAuth2.java|com/on/ebx/connect/core/Redaction.java|com/on/ebx/connect/core/RestSchemaRefresh.java|com/on/ebx/connect/core/SecretResolvers.java|com/on/ebx/connect/core/Secrets.java|com/on/ebx/connect/core/Tls.java|com/on/ebx/connect/core/Webhooks.java"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
-	<classpathentry kind="lib" path="lib/ebx-connectors-spi.jar" sourcepath="/ebx-connectors/dist/ebx-connectors-spi-sources.jar"/>
+	<classpathentry kind="lib" path="connectors-runtime-libs/jackson-core-2.18.12.jar"/>
+	<classpathentry kind="lib" path="connectors-runtime-libs/jackson-databind-2.18.12.jar"/>
+	<classpathentry kind="lib" path="connectors-runtime-libs/jackson-annotations-2.18.12.jar"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/ebx-ps-fasttrack-server"/>
 	<classpathentry kind="output" path="target/classes"/>
 </classpath>
