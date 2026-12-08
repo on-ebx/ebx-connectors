@@ -3,6 +3,33 @@
 This runbook says what the code really does when a new build replaces an old one, and what to do before and
 after. It does not replace a repository backup.
 
+## From 1.7.0 to 1.8.0
+
+### What changes for the operator
+
+**The data model**: nothing. Replace the war as a unit and restart Tomcat, as for every release. No option is new.
+
+**Three operations on file connections**: `put` (one document byte for byte, `.<name>.part` then a rename on SFTP; an
+existing file is refused unless `mode=overwrite`), `get` (one file back, text or base64) and `move` (SFTP). `put` and `move`
+are write operations: `connectors_call` runs them only with `allowWrite=true`. The `write` operation, which writes rows, is
+unchanged.
+
+**SFTP key authentication through a reference**: `privateKey` takes `file:<name>` (a file of the folder named by
+`-Debx.connectors.secrets.dir`), `vault:` or `env:`. A connection whose `privateKey` holds a path keeps working where
+`-Debx.connectors.secrets.allowClear=true` is set; without it, such a connection was already refused in 1.7.0.
+
+### Before the first start of 1.8.0
+
+1. Stop the schedules and Tomcat; keep the 1.7.0 war with its libraries (the rollback).
+2. Replace the war as a unit (or `tools/install.sh` on a FastTrack workspace), restart Tomcat.
+3. `tools/smoke.sh` with `EXPECT_VERSION=1.8.0`; read `GET /v1/status`: `version.version` `1.8.0`.
+
+### Rolling back from 1.8.0 to 1.7.0
+
+Nothing in the data of the module depends on 1.8.0. Stop the schedules and Tomcat, put the 1.7.0 war back whole with its
+libraries, start. A flow or a module that calls `put`, `get` or `move` then gets "unknown operation"; an SFTP connection whose
+`privateKey` is a `file:` reference fails again (1.7.0 reads `privateKey` as a path).
+
 ## From 1.6.0 to 1.7.0
 
 ### What changes for the operator

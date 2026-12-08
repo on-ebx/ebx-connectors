@@ -28,7 +28,7 @@ release(s) brought to the packaged notes` in the kernel log); it rewrites nothin
 Do not infer releases from commit messages or deployment directories. The repository
 has annotated tags since `v1.0.0` (2026-10-06). The manifest's formal entries start at
 1.4.0: `v1.4.0`, `v1.4.1` and `v1.4.2`, all three tagged on 2026-11-12, then 1.5.0 (2026-11-23) and
-1.5.1 (2026-12-01), 1.6.0 (2026-12-03) and 1.7.0 (2026-12-03), whose entries were written before their tags (the first step of "To cut a formal release" below). The tags
+1.5.1 (2026-12-01), 1.6.0 (2026-12-03), 1.7.0 (2026-12-03) and 1.8.0 (2026-12-07), whose entries were written before their tags (the first step of "To cut a formal release" below). The tags
 `v1.0.0` to `v1.3.1` have no entry in the manifest, and the `kind="development"` entries
 stay development increments: six of the seven were written in September, when the
 repository had no tag.

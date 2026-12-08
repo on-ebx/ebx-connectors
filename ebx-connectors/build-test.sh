@@ -479,6 +479,9 @@ export JAVA_TOOL_OPTIONS="-Debx.connectors.egress.blockPrivate=false -Debx.conne
 	com.on.ebx.connect.connectors.AbstractFileConnectorCatalogTest
 
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" \
+	com.on.ebx.connect.connectors.FileDocumentOperationsTest
+
+"$java_bin" -cp "$test_classes:$main_classes:$classpath" \
 	com.on.ebx.connect.ebx.ui.UploadedSampleFileWidgetFactoryTest
 
 "$java_bin" -cp "$test_classes:$main_classes:$classpath" \

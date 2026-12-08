@@ -1836,7 +1836,7 @@ sur une liste approuvée de procédures et traiter chaque appel comme une écrit
 | Type | Libellé | Opérations |
 |---|---|---|
 | `activemq` | Apache ActiveMQ | publish (W), receive (S), peek (R) |
-| `azure-blob` | Azure Blob Storage (files) | read (S), write (W), list (S) |
+| `azure-blob` | Azure Blob Storage (files) | read (S), write (W), list (S), put (W), get (S) |
 | `ban` | Base Adresse Nationale (France) | geocode (R), reverse (R) |
 | `bigquery` | Google BigQuery | query (S), get (R), insert (W), upsert (W), catalog (S), profile (S), sample (S) |
 | `azure-service-bus` | Microsoft Azure Service Bus | publish (W), receive (S), peek (R), complete (W), abandon (W) |
@@ -1847,7 +1847,7 @@ sur une liste approuvée de procédures et traiter chaque appel comme une écrit
 | `dnb` | Dun & Bradstreet Direct+ | match (S), bestMatch (R), dataBlocks (R), enrich (R), familyTree (R), monitoringUpdates (S), registrationAdd (W), registrationRemove (W) |
 | `dynamics365` | Microsoft Dynamics 365 (Dataverse) | get (R), query (S), create (W), update (W), upsert (W) |
 | `dynamics-business-central` | Microsoft Dynamics 365 Business Central | get (R), query (S), create (W), update (W), upsert (W) |
-| `gcs` | Google Cloud Storage (files) | read (S), write (W), list (S) |
+| `gcs` | Google Cloud Storage (files) | read (S), write (W), list (S), put (W), get (S) |
 | `gleif` | GLEIF (LEI) | lei (R), searchByRegistration (S), searchByName (S), directParent (R), ultimateParent (R) |
 | `google-geocoding` | Google Geocoding | geocode (R), reverse (R) |
 | `handelsregister` | Handelsregister (OffeneRegister mirror) | search (S), get (R) |
@@ -1869,13 +1869,13 @@ sur une liste approuvée de procédures et traiter chaque appel comme une écrit
 | `postgresql` | PostgreSQL | query (S), get (R), insert (W), update (W), upsert (W), execute (W) |
 | `rabbitmq` | RabbitMQ | publish (W), receive (S), peek (R) |
 | `rest` | Generic JSON REST |  |
-| `s3` | Amazon S3 (files) | read (S), write (W), list (S) |
+| `s3` | Amazon S3 (files) | read (S), write (W), list (S), put (W), get (S) |
 | `salesforce` | Salesforce (REST, OAuth 2.0) | get (R), getByExternalId (R), query (S), create (W), update (W), upsert (W), describe (R) |
 | `sap-odata` | SAP (OData v2 / v4) | get (R), query (S), create (W), update (W), upsert (W), describe (R) |
 | `servicenow` | ServiceNow (Table API) | get (R), query (S), create (W), update (W), upsert (W) |
 | `sharepoint` | Microsoft SharePoint Online (Microsoft Graph) | site (R), listItems (S), getItem (R), createItem (W), updateItem (W), listFiles (S), downloadTextFile (R), uploadFile (W) |
 | `sql-server` | Microsoft SQL Server | query (S), get (R), insert (W), update (W), upsert (W), execute (W) |
-| `sftp` | SFTP (files) | read (S), write (W), list (S) |
+| `sftp` | SFTP (files) | read (S), write (W), list (S), put (W), get (S), move (W) |
 | `sap-ariba` | SAP Ariba | getSupplier (R), searchSuppliers (S), upsertSupplier (W), getPurchaseOrder (R), searchPurchaseOrders (S), acknowledgePurchaseOrder (W) |
 | `powerbi` | Microsoft Power BI (REST + Scanner API) | catalog (S), lineage (S), usage (S), refreshes (S), workspaces (S), query (S, DAX), scan (R) |
 | `collibra` | Collibra Data Intelligence Platform (REST API v2) | search (S), get (R), terms (S), types (R), upsert (W), relate (W), import (W), delete (W) |

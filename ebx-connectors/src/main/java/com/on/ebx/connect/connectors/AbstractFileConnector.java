@@ -41,6 +41,19 @@ import com.on.ebx.connect.spi.PreviewResult;
  * fails does not abort the scan — that one table's {@code columns} stays empty and the failure is
  * reported in its own {@code columnsError}, mirroring {@code JdbcConnector}'s {@code rowCountError}.</li>
  * </ul>
+ * Three more for documents that must travel as they are (a GS1 message, a signed file, a report):
+ * <ul>
+ * <li>{@code put} (WRITE): input {@code path}, optional {@code mode} ({@code create} by default: refused when the file
+ * already exists; or {@code overwrite}). The document is {@code {content: "<text>"}} (written in UTF-8) or
+ * {@code {contentBase64: "<bytes>"}}, written byte for byte. Where the store can rename (SFTP), the file is first written
+ * as {@code .<name>.part} in the same folder and renamed once complete, so a reader polling the folder never picks up
+ * half a file. → {@code {path, bytes, sha256, mode}}.</li>
+ * <li>{@code get} (SEARCH): input {@code path}, optional {@code max.bytes} → {@code {path, name, bytes, sha256,
+ * content}} for a UTF-8 text, {@code contentBase64} otherwise (or with input {@code encoding=base64}); null when the
+ * file does not exist.</li>
+ * <li>{@code move} (WRITE): inputs {@code path} and {@code to}, both under the root, e.g. to archive a file once read.
+ * Offered by the stores that can rename (SFTP); the others answer that they cannot.</li>
+ * </ul>
  * Property {@code root} prefixes every path.
  */
 abstract class AbstractFileConnector implements Connector
@@ -49,7 +62,10 @@ abstract class AbstractFileConnector implements Connector
 		Operation.search("read", "Rows of a csv / json / ndjson / xml file (inputs path, format, separator, max, max.bytes)", "path"),
 		Operation.write("write", "Write the outbound document(s) to a file (inputs path, format, mode=overwrite|append)", "path"),
 		Operation.search("list", "Files under a prefix (input prefix)", new String[0]),
-		Operation.search("catalog", "Inventories the files under a prefix, with columns inferred from a bounded sample of each (inputs source, prefix, max, columnsMax)", "source"));
+		Operation.search("catalog", "Inventories the files under a prefix, with columns inferred from a bounded sample of each (inputs source, prefix, max, columnsMax)", "source"),
+		Operation.write("put", "Deposit a ready-made document as a file, byte for byte (inputs path, mode=create|overwrite; document {content} or {contentBase64})", "path"),
+		Operation.search("get", "The raw content of one file (inputs path, encoding=text|base64, max.bytes)", "path"),
+		Operation.write("move", "Move or rename a file under the connector root (inputs path, to)", "path"));
 
 	private ConnectorConfig config;
 
@@ -90,6 +106,30 @@ abstract class AbstractFileConnector implements Connector
 	protected abstract void writeBytes(String pPath, byte[] pContent, String pContentType) throws ConnectorException;
 
 	protected abstract List<Entry> listEntries(String pPrefix, int pMax) throws ConnectorException;
+
+	/** True when {@link #moveFile} works on this store; {@code put} then writes a temporary file and renames it. */
+	protected boolean canMove()
+	{
+		return false;
+	}
+
+	/** Renames {@code pFrom} to {@code pTo} (both full paths); fails when {@code pTo} exists. */
+	protected void moveFile(final String pFrom, final String pTo) throws ConnectorException
+	{
+		throw new ConnectorException(this.getType() + ": this store cannot move or rename a file");
+	}
+
+	/** Deletes one file; used by {@code put} in overwrite mode before its rename. */
+	protected void deleteFile(final String pPath) throws ConnectorException
+	{
+		throw new ConnectorException(this.getType() + ": this store cannot delete a file");
+	}
+
+	/** Whether the file exists; reads it by default, a store with a cheaper test overrides it. */
+	protected boolean exists(final String pPath) throws ConnectorException
+	{
+		return this.readBytes(pPath) != null;
+	}
 
 	/**
 	 * Verifies authentication and access with a bounded metadata listing. This deliberately does
@@ -192,6 +232,14 @@ abstract class AbstractFileConnector implements Connector
 		{
 			return this.catalog(pContext, pInputs);
 		}
+		if ("put".equals(pOperation) || "get".equals(pOperation) || "move".equals(pOperation))
+		{
+			if (!this.offers(pOperation))
+			{
+				throw new ConnectorException(this.getType() + ": unknown operation '" + pOperation + "'");
+			}
+			return "put".equals(pOperation) ? this.put(pInputs, pPayload) : "get".equals(pOperation) ? this.get(pInputs) : this.move(pInputs);
+		}
 		final String path = this.fullPath(AbstractFileConnector.required(pInputs, "path"));
 		final String format = FileFormats.formatOf(pInputs.get("format") == null ? this.config.getProperty("format", null) : pInputs.get("format"), path);
 		final String separatorSetting = pInputs.get("separator") == null ? this.config.getProperty("separator", null) : pInputs.get("separator");
@@ -248,6 +296,152 @@ abstract class AbstractFileConnector implements Connector
 			return out;
 		}
 		throw new ConnectorException(this.getType() + ": unknown operation '" + pOperation + "'");
+	}
+
+	private boolean offers(final String pOperation)
+	{
+		for (final Operation operation : this.getOperations())
+		{
+			if (operation.getName().equals(pOperation)) return true;
+		}
+		return false;
+	}
+
+	private int maxBytes(final Map<String, String> pInputs) throws ConnectorException
+	{
+		return FileFormats.boundedBytes(pInputs.get("max.bytes") == null ? this.config.getProperty("max.bytes", null) : pInputs.get("max.bytes"));
+	}
+
+	/** {@code put}: the document's {@code content} (UTF-8) or {@code contentBase64}, written as it is. */
+	private JsonNode put(final Map<String, String> pInputs, final JsonNode pPayload) throws ConnectorException
+	{
+		final String path = this.fullPath(AbstractFileConnector.required(pInputs, "path"));
+		if (path.endsWith("/")) throw new ConnectorException("put: the path names a folder, not a file: " + path);
+		final String mode = pInputs.get("mode") == null || pInputs.get("mode").trim().isEmpty() ? "create" : pInputs.get("mode").trim().toLowerCase(java.util.Locale.ROOT);
+		if (!"create".equals(mode) && !"overwrite".equals(mode)) throw new ConnectorException("put: mode must be create or overwrite, not '" + mode + "'");
+		final byte[] bytes = AbstractFileConnector.documentBytes(pPayload);
+		FileFormats.checkSize(bytes, this.maxBytes(pInputs), "Document for " + path);
+		final boolean existed = this.exists(path);
+		if (existed && "create".equals(mode))
+		{
+			throw new ConnectorException("put: " + path + " already exists (mode=create); use mode=overwrite to replace it");
+		}
+		final String contentType = pInputs.get("contentType") == null ? AbstractFileConnector.contentTypeOf(path) : pInputs.get("contentType");
+		if (this.canMove())
+		{
+			final int slash = path.lastIndexOf('/');
+			final String temporary = (slash < 0 ? "" : path.substring(0, slash + 1)) + "." + path.substring(slash + 1) + ".part";
+			this.writeBytes(temporary, bytes, contentType);
+			if (existed) this.deleteFile(path);
+			this.moveFile(temporary, path);
+		}
+		else
+		{
+			this.writeBytes(path, bytes, contentType);
+		}
+		final ObjectNode out = Json.object();
+		out.put("path", path);
+		out.put("bytes", bytes.length);
+		out.put("sha256", AbstractFileConnector.sha256(bytes));
+		out.put("mode", existed ? "overwrite" : "create");
+		return out;
+	}
+
+	/** {@code get}: the file's bytes, as text when they are UTF-8 (unless {@code encoding=base64}). */
+	private JsonNode get(final Map<String, String> pInputs) throws ConnectorException
+	{
+		final String path = this.fullPath(AbstractFileConnector.required(pInputs, "path"));
+		final byte[] bytes = this.readBytes(path);
+		if (bytes == null) return null;
+		FileFormats.checkSize(bytes, this.maxBytes(pInputs), "File " + path);
+		final ObjectNode out = Json.object();
+		out.put("path", path);
+		out.put("name", path.contains("/") ? path.substring(path.lastIndexOf('/') + 1) : path);
+		out.put("bytes", bytes.length);
+		out.put("sha256", AbstractFileConnector.sha256(bytes));
+		final String text = "base64".equalsIgnoreCase(pInputs.get("encoding")) ? null : AbstractFileConnector.utf8(bytes);
+		if (text != null) out.put("content", text);
+		else out.put("contentBase64", java.util.Base64.getEncoder().encodeToString(bytes));
+		return out;
+	}
+
+	private JsonNode move(final Map<String, String> pInputs) throws ConnectorException
+	{
+		final String from = this.fullPath(AbstractFileConnector.required(pInputs, "path"));
+		final String to = this.fullPath(AbstractFileConnector.required(pInputs, "to"));
+		if (from.equals(to)) throw new ConnectorException("move: path and to are the same file");
+		if (!this.canMove()) throw new ConnectorException(this.getType() + ": this store cannot move or rename a file");
+		if (!this.exists(from)) throw new ConnectorException("move: " + from + " does not exist");
+		if (this.exists(to)) throw new ConnectorException("move: " + to + " already exists");
+		this.moveFile(from, to);
+		final ObjectNode out = Json.object();
+		out.put("path", to);
+		out.put("from", from);
+		return out;
+	}
+
+	static byte[] documentBytes(final JsonNode pPayload) throws ConnectorException
+	{
+		final JsonNode text = pPayload == null ? null : pPayload.get("content");
+		final JsonNode base64 = pPayload == null ? null : pPayload.get("contentBase64");
+		final boolean hasText = text != null && !text.isNull(), hasBase64 = base64 != null && !base64.isNull();
+		if (hasText == hasBase64)
+		{
+			throw new ConnectorException("put: the document must carry exactly one of content (text) or contentBase64");
+		}
+		if (hasText)
+		{
+			if (!text.isTextual()) throw new ConnectorException("put: content must be a text");
+			return text.asText().getBytes(StandardCharsets.UTF_8);
+		}
+		try
+		{
+			return java.util.Base64.getDecoder().decode(base64.asText().replaceAll("\\s", ""));
+		}
+		catch (final IllegalArgumentException ex)
+		{
+			throw new ConnectorException("put: contentBase64 is not valid base64");
+		}
+	}
+
+	/** The text of UTF-8 bytes (a leading byte-order mark kept), or null when they are not valid UTF-8. */
+	static String utf8(final byte[] pBytes)
+	{
+		try
+		{
+			return StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+				.onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(pBytes)).toString();
+		}
+		catch (final java.nio.charset.CharacterCodingException ex)
+		{
+			return null;
+		}
+	}
+
+	static String sha256(final byte[] pBytes)
+	{
+		try
+		{
+			final byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(pBytes);
+			final StringBuilder hex = new StringBuilder();
+			for (final byte b : digest) hex.append(String.format("%02x", b & 0xff));
+			return hex.toString();
+		}
+		catch (final java.security.NoSuchAlgorithmException ex)
+		{
+			throw new IllegalStateException(ex);
+		}
+	}
+
+	static String contentTypeOf(final String pPath)
+	{
+		final String lower = pPath.toLowerCase(java.util.Locale.ROOT);
+		if (lower.endsWith(".xml")) return "application/xml";
+		if (lower.endsWith(".json")) return "application/json";
+		if (lower.endsWith(".csv")) return "text/csv";
+		if (lower.endsWith(".txt")) return "text/plain";
+		if (lower.endsWith(".pdf")) return "application/pdf";
+		return "application/octet-stream";
 	}
 
 	/**
