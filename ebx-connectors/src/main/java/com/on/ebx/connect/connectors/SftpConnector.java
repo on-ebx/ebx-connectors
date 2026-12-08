@@ -16,8 +16,10 @@ import com.on.ebx.connect.spi.ConnectorException;
 
 /**
  * SFTP through the JSch client packaged in {@code WEB-INF/lib/jsch.jar}. {@code baseUrl} = {@code sftp://host:22}; BASIC with
- * user / password, or property {@code privateKey} = path of an OpenSSH private key on the EBX
- * server (with the password as passphrase if any).
+ * user / password, or property {@code privateKey}: the key itself through a reference ({@code file:<name>} in the
+ * directory of {@code -Debx.connectors.secrets.dir}, {@code vault:…}, {@code env:…}), or the path of an OpenSSH private key
+ * on the EBX server (a path is a value in clear, accepted only with {@code ebx.connectors.secrets.allowClear=true}, since
+ * the property names key material); the password is the passphrase if any.
  * <p>
  * The key of the server is always verified, against the property {@code knownHosts} (path of a
  * known_hosts file on the EBX server) or {@code hostKey} (the public key itself, as
@@ -76,7 +78,15 @@ public final class SftpConnector extends AbstractFileConnector
 			final String privateKey = cfg.getProperty("privateKey", null);
 			if (privateKey != null)
 			{
-				if (cfg.getPassword() != null && !cfg.isPlaceholder(cfg.getPassword()))
+				final boolean passphrase = cfg.getPassword() != null && !cfg.isPlaceholder(cfg.getPassword());
+				if (SftpConnector.isKeyContent(privateKey))
+				{
+					// the key itself, read through a vault:/file:/env: reference: never written to disk by the connector
+					final String key = privateKey.endsWith("\n") ? privateKey : privateKey + "\n";
+					jsch.addIdentity("connector " + cfg.getId(), key.getBytes(java.nio.charset.StandardCharsets.UTF_8), null,
+						passphrase ? cfg.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8) : null);
+				}
+				else if (passphrase)
 				{
 					jsch.addIdentity(privateKey, cfg.getPassword());
 				}
@@ -125,6 +135,12 @@ public final class SftpConnector extends AbstractFileConnector
 				session.disconnect();
 			}
 		}
+	}
+
+	/** True when the {@code privateKey} property holds the key itself (PEM or OpenSSH armour), not the path of a key file. */
+	static boolean isKeyContent(final String pValue)
+	{
+		return pValue != null && pValue.contains("-----BEGIN ") && pValue.contains("PRIVATE KEY-----");
 	}
 
 	/** Connectors already reported as running without host key verification (one warning each per JVM). */
@@ -310,6 +326,69 @@ public final class SftpConnector extends AbstractFileConnector
 				return null;
 			}
 		});
+	}
+
+	@Override
+	protected boolean canMove()
+	{
+		return true;
+	}
+
+	@Override
+	protected void moveFile(final String pFrom, final String pTo) throws ConnectorException
+	{
+		this.withChannel(new Action<Void>()
+		{
+			@Override
+			public Void run(final ChannelSftp pChannel) throws Exception
+			{
+				final int slash = pTo.lastIndexOf('/');
+				if (slash > 0)
+				{
+					SftpConnector.mkdirs(pChannel, pTo.substring(0, slash));
+				}
+				pChannel.rename(pFrom, pTo);
+				return null;
+			}
+		});
+	}
+
+	@Override
+	protected void deleteFile(final String pPath) throws ConnectorException
+	{
+		this.withChannel(new Action<Void>()
+		{
+			@Override
+			public Void run(final ChannelSftp pChannel) throws Exception
+			{
+				pChannel.rm(pPath);
+				return null;
+			}
+		});
+	}
+
+	@Override
+	protected boolean exists(final String pPath) throws ConnectorException
+	{
+		return this.withChannel(new Action<Boolean>()
+		{
+			@Override
+			public Boolean run(final ChannelSftp pChannel) throws Exception
+			{
+				try
+				{
+					return Boolean.valueOf(!pChannel.stat(pPath).isDir());
+				}
+				catch (final SftpException ex)
+				{
+					if (ex.id == ChannelSftp.SSH_FX_NO_SUCH_FILE)
+					{
+						return Boolean.FALSE;
+					}
+					throw ex;
+				}
+			}
+		}).booleanValue();
 	}
 
 	private static void mkdirs(final ChannelSftp pChannel, final String pDirectory) throws SftpException

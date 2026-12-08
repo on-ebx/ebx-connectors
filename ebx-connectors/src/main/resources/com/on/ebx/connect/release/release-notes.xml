@@ -415,7 +415,21 @@
       <item id="scan-relations-warehouses">The constraints a warehouse declares (Snowflake, Databricks, BigQuery) are not read by the scan: their columns carry neither field.</item>
     </section>
   </release>
-  <release id="release-1.7.0" kind="formal" version="1.7.0" sourceTag="v1.7.0" releasedOn="2026-12-03" status="current">
+  <release id="release-1.8.0" kind="formal" version="1.8.0" sourceTag="v1.8.0" releasedOn="2026-12-07" status="current">
+    <title>ebx-connectors 1.8.0: deposit, read back and move a document on a file connection</title>
+    <summary>File connections can now hand over a ready-made document (an XML message, a PDF) byte for byte, read one back and, on SFTP, move it; an SFTP connection can authenticate with a key held in a secret reference. This is what a document exchange through a folder needs, such as a GDSN data pool. No data model change.</summary>
+    <section category="new">
+      <item id="file-put-get-move">PUT, GET AND MOVE ON FILE CONNECTIONS. put writes one document as given ({content} in UTF-8, or {contentBase64}), refuses a file that exists unless mode=overwrite, and on a store that can rename (SFTP) writes .&lt;name&gt;.part first and renames it when complete, so a reader polling the folder never sees half a file; get reads one file back, as text or as base64 when it is not UTF-8 or when asked; move renames or archives a file under the connection's root (SFTP). put and move are write operations: connectors_call runs them with allowWrite=true. The existing write operation still writes rows.</item>
+    </section>
+    <section category="improved">
+      <item id="sftp-key-reference">SFTP key authentication: the property privateKey also takes the key itself through a file:, vault: or env: reference (file: reads the folder named by -Debx.connectors.secrets.dir). Until now the secret rule refused a key written in clear and the connector expected a path there, so key authentication needed -Debx.connectors.secrets.allowClear=true. A path still works where clear values are allowed.</item>
+      <item id="extension-sample-eclipse">The extension sample compiles in Eclipse straight after a clone (its classpath named a build output that git ignores); a check run by build-test.sh keeps its source filter and build-spi.sh in step.</item>
+    </section>
+    <section category="upgrade">
+      <item id="upgrade-from-1-7-0">From 1.7.0: replace the war and restart Tomcat; the data model is unchanged and no option is new. An SFTP connection authenticated by a key file path keeps working where clear values are allowed; to use a reference, put the key in the secrets folder and write file:&lt;name&gt; in privateKey. UPGRADE-ROLLBACK.md "From 1.7.0 to 1.8.0".</item>
+    </section>
+  </release>
+  <release id="release-1.7.0" kind="formal" version="1.7.0" sourceTag="v1.7.0" releasedOn="2026-12-03" status="supported">
     <title>ebx-connectors 1.7.0: move configuration to another environment, for every accelerator</title>
     <summary>Two screens take configuration from one environment to another, a piece at a time: export what you tick to a file, check on the other environment what the import will do, then import. They move connections and flows, and the configuration of every other module that offers it (data catalog 1.8.0, Layout Designer 1.34.0). No data model change.</summary>
     <section category="new">

@@ -232,6 +232,19 @@ says which property to set: an unverified server can be anyone on the path, and 
 password. `strictHostKey = false` connects without verification, with a warning in the kernel log;
 it is meant for a test server.
 
+**SFTP private key**: the property `privateKey` names key material, so a value written in clear is refused unless
+`ebx.connectors.secrets.allowClear=true`. Give the key itself through a reference instead: `file:<name>` (a file of the
+directory set by `-Debx.connectors.secrets.dir`), `vault:…` or `env:…`; the connector loads it in memory and never writes
+it to disk. A path of a key file on the EBX server still works where clear values are allowed. Set the connection's
+authentication to `SSH_KEY` (with `BASIC`, the connector asks for a password); the password, if any, is the passphrase.
+
+**Documents that travel as they are** (file connectors: SFTP, FTP, S3, Azure Blob, GCS): `put` writes a ready-made
+document byte for byte (`{content: "<text>"}` in UTF-8, or `{contentBase64: …}`), refuses an existing file unless
+`mode=overwrite`, and on SFTP writes `.<name>.part` first and renames it when complete, so a reader polling the folder
+never takes half a file; `get` reads one file back as text (or base64); `move` renames or archives a file under the root
+(SFTP only). They are WRITE operations for `put` and `move`: `connectors_call` runs them with `allowWrite=true`. Example:
+the PIM accelerator deposits its GDSN messages (CIN) and reads the data pool's answers (CIC) this way.
+
 **Webhooks**: the sender authenticates as an EBX user (Basic or token) holding the RUN right, and the import runs under that
 technical account. The shared-secret (`X-Webhook-Secret`) and signature (`X-Webhook-Signature`) modes no longer exist, and a
 connection of type webhook stores no secret and no account.
@@ -1894,7 +1907,7 @@ approved allow-list of procedures and treat every invocation as a live write.
 | Type | Label | Operations |
 |---|---|---|
 | `activemq` | Apache ActiveMQ | publish (W), receive (S), peek (R) |
-| `azure-blob` | Azure Blob Storage (files) | read (S), write (W), list (S), catalog (S) |
+| `azure-blob` | Azure Blob Storage (files) | read (S), write (W), list (S), catalog (S), put (W), get (S) |
 | `ban` | Base Adresse Nationale (France) | geocode (R), reverse (R) |
 | `bigquery` | Google BigQuery | query (S), get (R), insert (W), upsert (W), catalog (S), profile (S), sample (S) |
 | `azure-service-bus` | Microsoft Azure Service Bus | publish (W), receive (S), peek (R), complete (W), abandon (W) |
@@ -1905,7 +1918,7 @@ approved allow-list of procedures and treat every invocation as a live write.
 | `dnb` | Dun & Bradstreet Direct+ | match (S), bestMatch (R), dataBlocks (R), enrich (R), familyTree (R), monitoringUpdates (S), registrationAdd (W), registrationRemove (W) |
 | `dynamics365` | Microsoft Dynamics 365 (Dataverse) | get (R), query (S), create (W), update (W), upsert (W) |
 | `dynamics-business-central` | Microsoft Dynamics 365 Business Central | get (R), query (S), create (W), update (W), upsert (W) |
-| `gcs` | Google Cloud Storage (files) | read (S), write (W), list (S), catalog (S) |
+| `gcs` | Google Cloud Storage (files) | read (S), write (W), list (S), catalog (S), put (W), get (S) |
 | `gleif` | GLEIF (LEI) | lei (R), searchByRegistration (S), searchByName (S), directParent (R), ultimateParent (R) |
 | `google-geocoding` | Google Geocoding | geocode (R), reverse (R) |
 | `handelsregister` | Handelsregister (OffeneRegister mirror) | search (S), get (R) |
@@ -1927,13 +1940,13 @@ approved allow-list of procedures and treat every invocation as a live write.
 | `postgresql` | PostgreSQL | query (S), get (R), insert (W), update (W), upsert (W), execute (W) |
 | `rabbitmq` | RabbitMQ | publish (W), receive (S), peek (R) |
 | `rest` | Generic JSON REST |  |
-| `s3` | Amazon S3 (files) | read (S), write (W), list (S), catalog (S) |
+| `s3` | Amazon S3 (files) | read (S), write (W), list (S), catalog (S), put (W), get (S) |
 | `salesforce` | Salesforce (REST, OAuth 2.0) | get (R), getByExternalId (R), query (S), create (W), update (W), upsert (W), describe (R), catalog (S), profile (S), sample (S) |
 | `sap-odata` | SAP (OData v2 / v4) | get (R), query (S), create (W), update (W), upsert (W), describe (R) |
 | `servicenow` | ServiceNow (Table API) | get (R), query (S), create (W), update (W), upsert (W) |
 | `sharepoint` | Microsoft SharePoint Online (Microsoft Graph) | site (R), listItems (S), getItem (R), createItem (W), updateItem (W), listFiles (S), downloadTextFile (R), uploadFile (W) |
 | `sql-server` | Microsoft SQL Server | query (S), get (R), insert (W), update (W), upsert (W), execute (W) |
-| `sftp` | SFTP (files) | read (S), write (W), list (S), catalog (S) |
+| `sftp` | SFTP (files) | read (S), write (W), list (S), catalog (S), put (W), get (S), move (W) |
 | `sap-ariba` | SAP Ariba | getSupplier (R), searchSuppliers (S), upsertSupplier (W), getPurchaseOrder (R), searchPurchaseOrders (S), acknowledgePurchaseOrder (W) |
 | `powerbi` | Microsoft Power BI (REST + Scanner API) | catalog (S), lineage (S), usage (S), refreshes (S), workspaces (S), query (S, DAX), scan (R) |
 | `collibra` | Collibra Data Intelligence Platform (REST API v2) | search (S), get (R), terms (S), types (R), upsert (W), relate (W), import (W), delete (W) |

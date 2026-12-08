@@ -377,6 +377,17 @@ properties.</p>
 says which property to set: an unverified server can be anyone on the path, and it receives the
 password. <code>strictHostKey = false</code> connects without verification, with a warning in the kernel log;
 it is meant for a test server.</p>
+<p><strong>SFTP private key</strong>: the property <code>privateKey</code> names key material, so a value written in clear is refused unless
+<code>ebx.connectors.secrets.allowClear=true</code>. Give the key itself through a reference instead: <code>file:&lt;name&gt;</code> (a file of the
+directory set by <code>-Debx.connectors.secrets.dir</code>), <code>vault:…</code> or <code>env:…</code>; the connector loads it in memory and never writes
+it to disk. A path of a key file on the EBX server still works where clear values are allowed. Set the connection's
+authentication to <code>SSH_KEY</code> (with <code>BASIC</code>, the connector asks for a password); the password, if any, is the passphrase.</p>
+<p><strong>Documents that travel as they are</strong> (file connectors: SFTP, FTP, S3, Azure Blob, GCS): <code>put</code> writes a ready-made
+document byte for byte (<code>{content: "&lt;text&gt;"}</code> in UTF-8, or <code>{contentBase64: …}</code>), refuses an existing file unless
+<code>mode=overwrite</code>, and on SFTP writes <code>.&lt;name&gt;.part</code> first and renames it when complete, so a reader polling the folder
+never takes half a file; <code>get</code> reads one file back as text (or base64); <code>move</code> renames or archives a file under the root
+(SFTP only). They are WRITE operations for <code>put</code> and <code>move</code>: <code>connectors_call</code> runs them with <code>allowWrite=true</code>. Example:
+the PIM accelerator deposits its GDSN messages (CIN) and reads the data pool's answers (CIC) this way.</p>
 <p><strong>Webhooks</strong>: the sender authenticates as an EBX user (Basic or token) holding the RUN right, and the import runs under that
 technical account. The shared-secret (<code>X-Webhook-Secret</code>) and signature (<code>X-Webhook-Signature</code>) modes no longer exist, and a
 connection of type webhook stores no secret and no account.</p>
@@ -2588,7 +2599,7 @@ approved allow-list of procedures and treat every invocation as a live write.</p
 <tr>
 <td><code>azure-blob</code></td>
 <td>Azure Blob Storage (files)</td>
-<td>read (S), write (W), list (S), catalog (S)</td>
+<td>read (S), write (W), list (S), catalog (S), put (W), get (S)</td>
 </tr>
 <tr>
 <td><code>ban</code></td>
@@ -2643,7 +2654,7 @@ approved allow-list of procedures and treat every invocation as a live write.</p
 <tr>
 <td><code>gcs</code></td>
 <td>Google Cloud Storage (files)</td>
-<td>read (S), write (W), list (S), catalog (S)</td>
+<td>read (S), write (W), list (S), catalog (S), put (W), get (S)</td>
 </tr>
 <tr>
 <td><code>gleif</code></td>
@@ -2753,7 +2764,7 @@ approved allow-list of procedures and treat every invocation as a live write.</p
 <tr>
 <td><code>s3</code></td>
 <td>Amazon S3 (files)</td>
-<td>read (S), write (W), list (S), catalog (S)</td>
+<td>read (S), write (W), list (S), catalog (S), put (W), get (S)</td>
 </tr>
 <tr>
 <td><code>salesforce</code></td>
@@ -2783,7 +2794,7 @@ approved allow-list of procedures and treat every invocation as a live write.</p
 <tr>
 <td><code>sftp</code></td>
 <td>SFTP (files)</td>
-<td>read (S), write (W), list (S), catalog (S)</td>
+<td>read (S), write (W), list (S), catalog (S), put (W), get (S), move (W)</td>
 </tr>
 <tr>
 <td><code>sap-ariba</code></td>

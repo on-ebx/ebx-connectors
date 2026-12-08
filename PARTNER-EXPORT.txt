@@ -1,3 +1,3 @@
-Exported from EBX-Connectors commit 4fa0fe18a54cfdb2b9a9bb341eb4f781588f4624
-Merge fix/sample-compiles-after-clone: extension sample compiles in Eclipse straight after a clone
+Exported from EBX-Connectors commit 320f261fe25136d6d24949fde5a1a86d291642c2
+Merge release/1.8.0
 This repository is generated: every sync replaces its whole content. A change made here is lost at the next sync.
