@@ -415,7 +415,22 @@
       <item id="scan-relations-warehouses">The constraints a warehouse declares (Snowflake, Databricks, BigQuery) are not read by the scan: their columns carry neither field.</item>
     </section>
   </release>
-  <release id="release-1.8.0" kind="formal" version="1.8.0" sourceTag="v1.8.0" releasedOn="2026-12-07" status="current">
+  <release id="release-1.8.1" kind="formal" version="1.8.1" sourceTag="v1.8.1" releasedOn="2026-12-14" status="current">
+    <title>ebx-connectors 1.8.1: no more false errors in the validation of the Connectors dataset</title>
+    <summary>Two causes of errors in the validation report of the Connectors dataset are removed: the setting "Default language-model connector" was reported in error whenever a connection of another type was changed, and a flow input longer than 500 characters (a SQL query) was reported in error although it ran. Two facets of the data model change; no data is migrated.</summary>
+    <section category="fixed">
+      <item id="default-llm-setting-false-error">DEFAULT LANGUAGE-MODEL CONNECTOR. The setting was a foreign key to the connections with a filter on the type llm. On that field, which sits in the dataset and not in a table, the validation reported "Choose a connection of type llm (language model)." each time a connection of another type was modified, whether the setting was empty or named a valid language-model connection. The setting now takes its values from a list the module computes (the connections of type llm). A connection of another type, or one that no longer exists, is still reported, and the check runs again when a connection is created, changed or deleted. The stored value is the connection id, as before.</item>
+      <item id="mapping-input-length">FLOW INPUT LENGTH. The expression of a flow input accepts 4,000 characters instead of 500. A longer value (a SQL query given to a query operation) was stored and used, and then reported as an error by the validation of the dataset.</item>
+      <item id="sftp-key-guide">The configuration guide said to set the authentication of an SFTP connection that uses a key to SSH_KEY, a value the connection form does not offer and the module reads as None. It now says to leave the authentication on None.</item>
+    </section>
+    <section category="upgrade">
+      <item id="upgrade-from-1-8-0">From 1.8.0: replace the war and restart Tomcat. The data model changes on two facets (the length of MappingInput/expression, the value list of Settings/defaultLlmConnector); no table, field or stored value changes and no option is new. An error already present in the validation report of the dataset stays until the report is computed again. UPGRADE-ROLLBACK.md "From 1.8.0 to 1.8.1".</item>
+    </section>
+    <section category="known-issue">
+      <item id="orphan-runs-and-metrics">Deleting a flow keeps its rows of the execution run table, and deleting a connection keeps its row of the operational metrics table: both then appear in the validation report as "record does not exist". They can be deleted from those tables.</item>
+    </section>
+  </release>
+  <release id="release-1.8.0" kind="formal" version="1.8.0" sourceTag="v1.8.0" releasedOn="2026-12-07" status="supported">
     <title>ebx-connectors 1.8.0: deposit, read back and move a document on a file connection</title>
     <summary>File connections can now hand over a ready-made document (an XML message, a PDF) byte for byte, read one back and, on SFTP, move it; an SFTP connection can authenticate with a key held in a secret reference. This is what a document exchange through a folder needs, such as a GDSN data pool. No data model change.</summary>
     <section category="new">

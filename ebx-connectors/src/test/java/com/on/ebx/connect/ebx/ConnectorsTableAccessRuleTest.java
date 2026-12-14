@@ -224,9 +224,15 @@ public final class ConnectorsTableAccessRuleTest
 			"the settings group carries the administrator-only rule (wave 12)");
 		final String xsd = read(pRoot, "src/main/webapp/WEB-INF/ebx/schemas/Connectors.xsd");
 		final int settings = xsd.indexOf("<xs:element name=\"Settings\" minOccurs=\"1\" maxOccurs=\"1\">");
-		check(settings > 0 && xsd.indexOf("<xs:element name=\"defaultLlmConnector\"", settings) > settings
-			&& xsd.indexOf("<tablePath>/root/Connector</tablePath>", settings) > settings && xsd.indexOf("<predicate>./type = 'llm'</predicate>", settings) > settings,
-			"the setting defaultLlmConnector is a foreign key to the llm connectors, inside the Settings group");
+		final int setting = settings < 0 ? -1 : xsd.indexOf("<xs:element name=\"defaultLlmConnector\"", settings);
+		final String settingXml = setting < 0 ? "" : xsd.substring(setting, xsd.indexOf("</xs:element>", setting));
+		check(settingXml.contains("<osd:constraintEnumeration class=\"com.on.ebx.connect.ebx.DefaultLlmConnectorEnumeration\"/>"),
+			"the setting defaultLlmConnector takes its values from the llm connections, inside the Settings group");
+		check(!settingXml.contains("osd:tableRef") && !settingXml.contains("<filter>"),
+			"the setting defaultLlmConnector is not a filtered foreign key: on a field of the dataset EBX reports the filter's message each time a connection of another type is written");
+		final String enumeration = read(pRoot, "src/main/java/com/on/ebx/connect/ebx/DefaultLlmConnectorEnumeration.java");
+		check(enumeration.contains("\"./type='\" + DefaultLlmConnectorEnumeration.LLM_TYPE + \"'\"") && enumeration.contains("settings.defaultLlm.notLlm")
+			&& enumeration.contains("settings.defaultLlm.unknown"), "the value list offers the llm connections and refuses an unknown connection or one of another type");
 		check(extensions.indexOf("setAccessRuleOnOccurrence", tables) < 0, "no other record rule may replace the table rule after it");
 		final String rule = read(pRoot, "src/main/java/com/on/ebx/connect/ebx/ConnectorsTableAccessRule.java");
 		check(rule.contains("setAccessRuleForCreateOnNode(child.getPathInSchema()") && !rule.contains("setAccessRuleForCreateOnNode(table"),

@@ -380,8 +380,9 @@ it is meant for a test server.</p>
 <p><strong>SFTP private key</strong>: the property <code>privateKey</code> names key material, so a value written in clear is refused unless
 <code>ebx.connectors.secrets.allowClear=true</code>. Give the key itself through a reference instead: <code>file:&lt;name&gt;</code> (a file of the
 directory set by <code>-Debx.connectors.secrets.dir</code>), <code>vault:…</code> or <code>env:…</code>; the connector loads it in memory and never writes
-it to disk. A path of a key file on the EBX server still works where clear values are allowed. Set the connection's
-authentication to <code>SSH_KEY</code> (with <code>BASIC</code>, the connector asks for a password); the password, if any, is the passphrase.</p>
+it to disk. A path of a key file on the EBX server still works where clear values are allowed. Leave the connection's
+authentication on <em>None</em> (<code>NONE</code>): the key is the credential (with <code>BASIC</code>, the connector asks for a password); the
+password, if any, is the passphrase.</p>
 <p><strong>Documents that travel as they are</strong> (file connectors: SFTP, FTP, S3, Azure Blob, GCS): <code>put</code> writes a ready-made
 document byte for byte (<code>{content: "&lt;text&gt;"}</code> in UTF-8, or <code>{contentBase64: …}</code>), refuses an existing file unless
 <code>mode=overwrite</code>, and on SFTP writes <code>.&lt;name&gt;.part</code> first and renames it when complete, so a reader polling the folder

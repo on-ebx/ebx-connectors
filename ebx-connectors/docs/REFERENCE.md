@@ -5182,7 +5182,7 @@ configuration export (`ConfigTransfer`).
 
 | Attribute | Label | Type | Card. | Default | Constraints | Definition |
 |---|---|---|---|---|---|---|
-| `defaultLlmConnector` | Default language-model connector | string | 0..1 |  | foreign key `/root/Connector`, filter `./type = 'llm'` (error "Choose a connection of type llm") | The `llm` connector the in-JVM contract (`llm.ask`, `llm.chat`) uses when the calling module names none; read at each call by `ContractService`, before `-Debx.connectors.llm.default` (§4.5.4). Empty: the property, else the only usable `llm` connector. |
+| `defaultLlmConnector` | Default language-model connector | string | 0..1 |  | value list `DefaultLlmConnectorEnumeration`: the ids of the connections of type `llm` (errors "is not of type llm", "does not exist"); not a foreign key, see the class comment | The `llm` connector the in-JVM contract (`llm.ask`, `llm.chat`) uses when the calling module names none; read at each call by `ContractService`, before `-Debx.connectors.llm.default` (§4.5.4). Empty: the property, else the only usable `llm` connector. |
 
 ### Table `SyncLog` — Synchronisation log
 

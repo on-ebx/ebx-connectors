@@ -235,8 +235,9 @@ it is meant for a test server.
 **SFTP private key**: the property `privateKey` names key material, so a value written in clear is refused unless
 `ebx.connectors.secrets.allowClear=true`. Give the key itself through a reference instead: `file:<name>` (a file of the
 directory set by `-Debx.connectors.secrets.dir`), `vault:…` or `env:…`; the connector loads it in memory and never writes
-it to disk. A path of a key file on the EBX server still works where clear values are allowed. Set the connection's
-authentication to `SSH_KEY` (with `BASIC`, the connector asks for a password); the password, if any, is the passphrase.
+it to disk. A path of a key file on the EBX server still works where clear values are allowed. Leave the connection's
+authentication on *None* (`NONE`): the key is the credential (with `BASIC`, the connector asks for a password); the
+password, if any, is the passphrase.
 
 **Documents that travel as they are** (file connectors: SFTP, FTP, S3, Azure Blob, GCS): `put` writes a ready-made
 document byte for byte (`{content: "<text>"}` in UTF-8, or `{contentBase64: …}`), refuses an existing file unless
