@@ -3,6 +3,36 @@
 This runbook says what the code really does when a new build replaces an old one, and what to do before and
 after. It does not replace a repository backup.
 
+## From 1.8.0 to 1.8.1
+
+### What changes for the operator
+
+**The data model**: two facets, no table, no field, no stored value. Replace the war as a unit and restart Tomcat, as
+for every release. No option is new.
+
+- `MappingInput/expression` accepts 4,000 characters (500 before). A longer value was already stored and used; it was
+  only reported as an error by the validation of the dataset.
+- `Settings/defaultLlmConnector` ("Default language-model connector") is no longer a foreign key with a filter: its
+  values are the connections of type `llm`, listed by the module. The stored value is the connection id, as before. The
+  validation no longer reports the setting when a connection of another type is modified; it still reports a setting
+  that names a connection of another type, or one that no longer exists.
+
+**The validation report**: EBX keeps the report of a dataset across a restart. An error of the two kinds above that is
+already in the report stays there until the report is computed again (the validation service of the dataset, or a
+write of the field concerned).
+
+### Before the first start of 1.8.1
+
+1. Stop the schedules and Tomcat; keep the 1.8.0 war with its libraries (the rollback).
+2. Replace the war as a unit (or `tools/install.sh` on a FastTrack workspace), restart Tomcat.
+3. `tools/smoke.sh` with `EXPECT_VERSION=1.8.1`; read `GET /v1/status`: `version.version` `1.8.1`.
+
+### Rolling back from 1.8.1 to 1.8.0
+
+Nothing in the data of the module depends on 1.8.1. Stop the schedules and Tomcat, put the 1.8.0 war back whole with its
+libraries, start. A flow input longer than 500 characters is reported again by the validation, and the setting is a
+filtered foreign key again, with the false error described above.
+
 ## From 1.7.0 to 1.8.0
 
 ### What changes for the operator

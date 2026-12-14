@@ -1383,7 +1383,7 @@
                                 </xs:annotation>
                                 <xs:simpleType>
                                     <xs:restriction base="xs:string">
-                                        <xs:maxLength value="500"/>
+                                        <xs:maxLength value="4000"/>
                                     </xs:restriction>
                                 </xs:simpleType>
                             </xs:element>
@@ -3079,17 +3079,7 @@
                                 <xs:documentation xml:lang="fr-FR"><osd:label>Connecteur de modèle de langage par défaut</osd:label><osd:description>La connexion de modèle de langage (type llm) qu'utilisent les autres modules ON EBX (MDM Factory, catalogue de données) quand ils interrogent un modèle sans en nommer un. Vide : la propriété JVM ebx.connectors.llm.default si elle est renseignée, sinon la seule connexion de modèle de langage utilisable s'il n'y en a qu'une ; sinon leur appel est refusé.</osd:description></xs:documentation>
                                 <xs:appinfo>
                                     <osd:otherFacets>
-                                        <osd:tableRef>
-                                            <tablePath>/root/Connector</tablePath>
-                                            <filter>
-                                                <predicate>./type = 'llm'</predicate>
-                                                <validationMessage>
-                                                    <message>Choose a connection of type llm (language model).</message>
-                                                    <message xml:lang="en-US">Choose a connection of type llm (language model).</message>
-                                                    <message xml:lang="fr-FR">Choisissez une connexion de type llm (modèle de langage).</message>
-                                                </validationMessage>
-                                            </filter>
-                                        </osd:tableRef>
+                                        <osd:constraintEnumeration class="com.on.ebx.connect.ebx.DefaultLlmConnectorEnumeration"/>
                                     </osd:otherFacets>
                                 </xs:appinfo>
                             </xs:annotation>

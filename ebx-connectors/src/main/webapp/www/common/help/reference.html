@@ -10628,7 +10628,7 @@ configuration export (<code>ConfigTransfer</code>).</p>
 <td>string</td>
 <td>0..1</td>
 <td></td>
-<td>foreign key <code>/root/Connector</code>, filter <code>./type = 'llm'</code> (error "Choose a connection of type llm")</td>
+<td>value list <code>DefaultLlmConnectorEnumeration</code>: the ids of the connections of type <code>llm</code> (errors "is not of type llm", "does not exist"); not a foreign key, see the class comment</td>
 <td>The <code>llm</code> connector the in-JVM contract (<code>llm.ask</code>, <code>llm.chat</code>) uses when the calling module names none; read at each call by <code>ContractService</code>, before <code>-Debx.connectors.llm.default</code> (§4.5.4). Empty: the property, else the only usable <code>llm</code> connector.</td>
 </tr>
 </tbody>
